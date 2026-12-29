@@ -6,7 +6,7 @@ const places=[
  ['기호 도서관','한글·영문·일본어 뜨개 기호를 찾아봐요.',102,306,'#d7efd9'],
  ['도안 보관소','저장한 도안을 다시 열고 이어서 떠요.',273,306,'#e9defb'],
  ['뜨개 전시실','완성한 작품을 한곳에서 둘러봐요.',441,306,'#f7d5be'],
- ['기니 상점','기니휘기와 옷을 고르세요.',53,174,'#e8dcad']
+ ['기니 상점','coming soon!',53,174,'#e8dcad']
 ]
 function drawTown(){
  const ink='#44323a', cream='#fff1d6', shade='#6b4843', green='#647c58'
@@ -118,8 +118,6 @@ function startGuineaStreet(){
  npc.setAttribute('aria-label','기니휘기: 누르고 끌어서 옮기기. 키보드 Enter로 들기, 방향키로 옮기기, Enter로 놓기, Escape로 취소.')
  npc.innerHTML='<canvas aria-hidden="true" width="44" height="42"></canvas>'
  island.append(npc)
- const hint=document.createElement('span');hint.className='guinea-hint';hint.textContent='기니휘기를 꾹 눌러 옮겨보세요'
- island.append(hint)
  const status=document.createElement('span');status.className='guinea-sr';status.setAttribute('role','status');island.append(status)
  const canvas=npc.querySelector('canvas'),c=canvas.getContext('2d')
  let x=273,y=213,vx=1,target=405,ty=210,held=false,pointer=null,origin=null,last=0,elapsed=0,touchDx=0,touchDy=0

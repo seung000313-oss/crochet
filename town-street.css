@@ -12,9 +12,8 @@
 .guinea-npc canvas{display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .guinea-npc.held{cursor:grabbing;z-index:5}
 .guinea-npc:focus-visible{outline:2px dashed #704937;outline-offset:2px;border-radius:30%}
-.guinea-hint{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;pointer-events:none;padding:.55cqw 1.45cqw;background:#fff0d9;color:#543e36;font-size:1.9cqw;border:1px solid #725247;box-shadow:0 1px 0 #725247}
 .guinea-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:580px){#spots .spot{font-size:3.08cqw;padding:.9cqw 1.35cqw}.guinea-hint{font-size:2.3cqw}.guinea-npc{width:44px}}
+@media(max-width:580px){#spots .spot{font-size:3.08cqw;padding:.9cqw 1.35cqw}.guinea-npc{width:44px}}
 body>header{background:#f8ebd2;color:#49352f;border-bottom-color:#6e4d3a}
 body>header #help{color:#593f32;background:#f3ddba;border-color:#6e4d3a;box-shadow:2px 2px 0 #785341}
 body>main{background:#f8ebd2;color:#49352f}
@@ -30,7 +29,6 @@ body>main #example{background:#e1e7ca;color:#4b5841;border-color:#697a58;box-sha
 #map[data-theme=isometric]{background:#83abda}
 #map[data-theme=isometric]>.cloud{display:block}
 #map[data-theme=isometric] #spots .spot{font-size:2.18cqw;background:#fff8e6;border-color:#383b58;color:#33334d;box-shadow:0 2px 0 #535270;padding:.55cqw 1cqw}
-#map[data-theme=isometric] .guinea-hint{background:#fff4cf;color:#625b47;border-color:#7a7258}
 #map[data-theme=isometric] #town{image-rendering:pixelated}
 body>header{position:relative;z-index:8}
 #town-menu-toggle{color:#49352f;box-shadow:2px 2px 0 #785341;background:#f3ddba;border-color:#6e4d3a;min-width:44px;min-height:44px;padding:4px 11px}
@@ -42,3 +40,6 @@ body>header{position:relative;z-index:8}
 #town-theme-options button[aria-pressed=true]{background:#dce8c9;border-color:#73865f;font-weight:bold}
 #town-menu #help{box-shadow:none}
 @media(max-width:580px){#map[data-theme=isometric] #spots .spot{font-size:2.7cqw;padding:.65cqw .75cqw}}
+
+#spots .spot.coming-soon,body>main .menu.coming-soon{opacity:.65;cursor:default;filter:saturate(.55);pointer-events:none}
+body>main .menu.coming-soon small{font-style:italic}

@@ -93,4 +93,4 @@ window.GuineaShop=(()=>{
  }
  return {pets,clothes,currentPet,currentOutfit,sprite,equip,open,sync,complete,grants,state}
 })()
-function guineaShop(){GuineaShop.open()}
+function guineaShop(){if(typeof GUINEA_SHOP_OPEN!=='undefined'&&GUINEA_SHOP_OPEN)GuineaShop.open()}
