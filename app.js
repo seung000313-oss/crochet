@@ -307,8 +307,14 @@ function archive(){
  show('도안 보관소',`<h2>내 도안 ${records.length}개</h2>
  <p class="gap">이 브라우저에 저장한 도안과 진도입니다. 원본 사진은 저장하지 않아요.</p>
  ${records.map((r,i)=>`<div class="saved row"><strong>${escapeHtml(r.title)}<br><span class="subtle">${escapeHtml(r.date)} · ${r.parts.length}종</span></strong>${btn('load'+i,'열기')}${btn('rename'+i,'이름 변경')}${btn('delete'+i,'삭제','danger')}</div>`).join('')}
- <div class="actions">${btn('new','도안 공방으로','primary')}</div>`,null,true)
+ <div class="actions">${btn('new','도안 공방으로','primary')}</div>
+ ${sharedPatterns.length?`<h3 class="gap">마을 도안 ${sharedPatterns.length}개</h3>
+ <p class="subtle">열어서 내 보관소에 저장하면 개인 진도를 기록할 수 있어요.</p>
+ ${sharedPatterns.map((r,i)=>`<div class="saved row"><strong>${escapeHtml(r.title)}</strong>${btn('shared'+i,'도안 열기')}</div>`).join('')}`:''}`,null,true)
  $('#new').onclick=studio
+ sharedPatterns.forEach((pattern,i)=>$('#shared'+i).onclick=()=>{
+  openConverted({...pattern,original:pattern.source,converted:true,done:{}})
+ })
  records.forEach((r,i)=>{
   $('#load'+i).onclick=()=>r.converted?openConverted(r):result(r,archive)
   $('#rename'+i).onclick=()=>askName(r.title,title=>{
