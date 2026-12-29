@@ -1,0 +1,101 @@
+/* Tall phone layout; viewport-fit cover and dynamic viewport units keep
+   interactive content clear of display cutouts, gestures and browser bars. */
+:root{
+ --safe-top:max(0px,env(safe-area-inset-top,0px));
+ --safe-bottom:max(0px,env(safe-area-inset-bottom,0px));
+ --safe-left:max(0px,env(safe-area-inset-left,0px));
+ --safe-right:max(0px,env(safe-area-inset-right,0px));
+ --edge-top:8px;
+ --edge-bottom:14px;
+}
+@media screen{
+ body{padding-left:var(--safe-left);padding-right:var(--safe-right);min-height:100dvh}
+ header{padding-top:var(--safe-top);height:calc(62px + var(--safe-top));min-height:calc(62px + var(--safe-top))}
+ main{min-height:calc(100dvh - 62px - var(--safe-top));padding-bottom:var(--safe-bottom)}
+ #notice{z-index:30;bottom:calc(var(--safe-bottom) + 20px);max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 24px);width:max-content;text-align:center}
+ dialog[open]{overflow:hidden;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px)}
+ #room[open]{display:flex;flex-direction:column}
+ #room .caption{flex:0 0 auto}
+ #room #view{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:14px 92px}
+ .caption button{flex:none;min-height:44px;min-width:44px}
+ input:not([type=checkbox]):not([type=range]),select,textarea{font-size:16px;min-height:44px}
+ .btn,.workTabs button,.retouchTop button,.chips button,.keypad button,summary{min-height:44px}
+ .workTabs button{padding-inline:5px}
+ #nameDialog[open]{overflow:auto;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 30px)}
+}
+@media screen and (max-width:580px){
+ :root{--edge-top:6px;--edge-bottom:16px}
+ body{padding-bottom:calc(var(--safe-bottom) + var(--edge-bottom))}
+ header{height:calc(54px + var(--safe-top) + var(--edge-top));min-height:calc(54px + var(--safe-top) + var(--edge-top));padding-block-start:calc(var(--safe-top) + var(--edge-top));padding-inline:12px}
+ header h1{font-size:19px;line-height:1.25}
+ #help{min-height:44px;white-space:nowrap;padding:4px 8px}
+ main{min-height:0;padding-bottom:0}
+ #map{aspect-ratio:544/392;min-height:0;max-height:44dvh}
+ #island{width:100%;max-width:100%}
+ #town{max-width:100%;height:auto}
+ nav{padding:14px 12px 0}
+ .intro span{font-size:12px}
+ nav>p{font-size:13px;margin:4px 0 10px}
+ #buildings{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .menu{min-height:76px;padding:9px 8px 11px;gap:7px;align-items:center;min-width:0}
+ .menu canvas{width:32px;height:32px;padding:3px}
+ .menu strong{font-size:14px;line-height:1.3}
+ .menu small{font-size:11px;line-height:1.36;margin-top:3px;overflow-wrap:break-word}
+ .menu:after{display:none}
+ #example{margin-top:12px;min-height:44px;padding:8px 10px}
+ #room[open]{
+  position:fixed;inset:calc(var(--safe-top) + var(--edge-top)) calc(var(--safe-right) + 4px) calc(var(--safe-bottom) + var(--edge-bottom)) calc(var(--safe-left) + 4px);
+  margin:0;width:auto;max-width:none;max-height:none;min-height:0;height:auto;
+  border:2px solid var(--ink);box-shadow:none;
+ }
+ .caption{padding:4px 8px;gap:6px}
+ .caption h2{font-size:16px;line-height:1.35;min-width:0}
+ #room #view{padding:14px 12px 20px;scroll-padding-bottom:100px}
+ .actions{justify-content:stretch;gap:8px}
+ .actions>.btn{flex:1 1 112px;min-width:0}
+ .fields:not(.two){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sticky{bottom:-20px;padding:10px 0 14px;z-index:4}
+ .drop{padding:22px 8px;min-height:100px}
+ .workTabs{margin-bottom:14px}
+ .workTabs button{font-size:12px;line-height:1.3;overflow-wrap:break-word}
+ .retouchTop button{min-height:44px;padding-inline:7px}
+ .scroll,.graphFrame{max-height:45dvh}
+ .saved strong{min-width:0;flex-basis:100%}
+ .saved .btn{min-width:44px}
+ #nameDialog[open]{width:calc(100vw - var(--safe-left) - var(--safe-right) - 28px);max-width:410px;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 28px);padding:16px}
+ #notice{bottom:calc(var(--safe-bottom) + var(--edge-bottom) + 8px)}
+}
+@media screen and (max-width:359px){
+ #buildings{grid-template-columns:1fr}
+ .fields:not(.two){grid-template-columns:1fr}
+}
+@media screen and (display-mode:standalone) and (max-width:580px){
+ :root{--edge-top:10px;--edge-bottom:20px}
+}
+/* Touch-screen keyboard changes the dynamic viewport; the content area is
+   intentionally scrollable rather than fixing action bars over the keyboard. */
+@media screen and (max-height:460px){
+ #room[open]{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px)}
+ #room .caption{padding-block:2px}
+}
+/* One warm yarn-shop palette across the home and working rooms. */
+:root{--ink:#49352f;--paper:#f8ebd2;--blue:#40674f;--pale:#f8f3e7;--muted:#66594e;--line:#d6c4ab}
+@media screen{
+ body{background:var(--paper)}
+ .caption{background:#f4e6cf}
+ .btn,#help,#example{box-shadow:inset 0 -3px #e0cbb0,0 2px var(--ink)}
+ .primary,.primary:hover{background:#476c52;color:#fff;box-shadow:inset 0 -3px #2c4936,0 2px #49352f}
+ .btn:hover:not(.primary){background:#f6e3b7}
+ .primary:hover{background:#345b40}
+ .workTabs{background:#f8f0e1}
+ .workTabs [aria-pressed=true]{background:#496b52;color:#fff}
+ .note{background:#f5efe2;border-color:#6f8b68;color:#554c3e}
+ .drop{background:#fbf5e9;border-color:#8d7457}
+ .drop:hover,.drop.active{background:#f9edcb}
+ input,select,textarea{border-color:#b29e84}
+ th{background:#efe4d2}
+ tbody tr:nth-child(even){background:#fbf8f1}
+ .chart tr.done,.readTable tr.done{background:#dcead6}
+ #notice{background:#49352f}
+}

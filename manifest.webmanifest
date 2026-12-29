@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "한코 뜨개마을",
+  "short_name": "한코",
+  "description": "사진에서 도안으로, 한 코씩 나만의 작품까지",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#66866c",
+  "background_color": "#f8ebd2",
+  "icons": [
+    {"src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

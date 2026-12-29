@@ -1,0 +1,44 @@
+/* Home street: original pixel art, logically sized to its 544×392 canvas. */
+#map{background:#d8cfb7}
+#map>.cloud{display:none}
+#island{isolation:isolate}
+#town{image-rendering:pixelated}
+#spots{position:absolute;inset:0;pointer-events:none}
+#spots .spot{pointer-events:auto;z-index:2;max-width:28%;white-space:nowrap;color:#47353d;background:#fff0d9;border-color:#5c4137;box-shadow:0 2px 0 #715141;font-size:2.55cqw;padding:.75cqw 1.35cqw}
+#spots .spot:before{display:none}
+#spots .spot:hover,#spots .spot.on{background:#f6d29f;transform:translate(-50%,-50%) translateY(-2px)}
+#spots .spot:nth-child(4),#spots .spot:nth-child(5){transform:translate(-50%,-50%)}
+.guinea-npc{border:none;box-shadow:none;background:transparent;padding:0;position:absolute;z-index:3;left:50%;top:54%;width:max(44px,9%);aspect-ratio:44/42;transform:translate(-50%,-75%);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.guinea-npc canvas{display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.guinea-npc.held{cursor:grabbing;z-index:5}
+.guinea-npc:focus-visible{outline:2px dashed #704937;outline-offset:2px;border-radius:30%}
+.guinea-hint{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;pointer-events:none;padding:.55cqw 1.45cqw;background:#fff0d9;color:#543e36;font-size:1.9cqw;border:1px solid #725247;box-shadow:0 1px 0 #725247}
+.guinea-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:580px){#spots .spot{font-size:3.08cqw;padding:.9cqw 1.35cqw}.guinea-hint{font-size:2.3cqw}.guinea-npc{width:44px}}
+body>header{background:#f8ebd2;color:#49352f;border-bottom-color:#6e4d3a}
+body>header #help{color:#593f32;background:#f3ddba;border-color:#6e4d3a;box-shadow:2px 2px 0 #785341}
+body>main{background:#f8ebd2;color:#49352f}
+body>main #map{border-color:#795f4d}
+body>main nav{color:#49352f}
+body>main .intro span{background:#e5d7ba;border-color:#725543;color:#543d35}
+body>main .menu{background:#fff5e4;border-color:#775644;box-shadow:2px 3px 0 #a98d72;color:#513b34}
+body>main .menu small{color:#795e50}
+body>main .menu:after{border-color:#66866c}
+body>main .menu.on,body>main .menu:hover{background:#ecddb4}
+body>main #example{background:#e1e7ca;color:#4b5841;border-color:#697a58;box-shadow:2px 2px 0 #9e9f7b}
+/* Original 3D-style pixel isometric island, a persistent alternate home theme. */
+#map[data-theme=isometric]{background:#83abda}
+#map[data-theme=isometric]>.cloud{display:block}
+#map[data-theme=isometric] #spots .spot{font-size:2.18cqw;background:#fff8e6;border-color:#383b58;color:#33334d;box-shadow:0 2px 0 #535270;padding:.55cqw 1cqw}
+#map[data-theme=isometric] .guinea-hint{background:#fff4cf;color:#625b47;border-color:#7a7258}
+#map[data-theme=isometric] #town{image-rendering:pixelated}
+body>header{position:relative;z-index:8}
+#town-menu-toggle{color:#49352f;box-shadow:2px 2px 0 #785341;background:#f3ddba;border-color:#6e4d3a;min-width:44px;min-height:44px;padding:4px 11px}
+#town-menu{position:absolute;right:12px;top:calc(100% + 3px);background:#fff5e4;border:2px solid #6e4d3a;padding:6px;min-width:202px;box-shadow:3px 4px 0 #a98d72;z-index:9}
+#town-menu[hidden],#town-theme-options[hidden]{display:none}
+#town-menu button{display:block;width:100%;min-height:44px;text-align:left;margin:3px 0;padding:7px 10px;color:#49352f;background:#fff5e4;border:1px solid transparent;box-shadow:none;transform:none}
+#town-menu button:hover,#town-menu button:focus-visible{background:#e8d8b8;border-color:#876348}
+#town-menu #town-theme-options{padding-left:9px;border-left:2px solid #768968}
+#town-theme-options button[aria-pressed=true]{background:#dce8c9;border-color:#73865f;font-weight:bold}
+#town-menu #help{box-shadow:none}
+@media(max-width:580px){#map[data-theme=isometric] #spots .spot{font-size:2.7cqw;padding:.65cqw .75cqw}}

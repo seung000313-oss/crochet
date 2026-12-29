@@ -1,0 +1,15 @@
+.guinea-shop-hero{display:flex;align-items:center;justify-content:space-between;background:#f8eedb;border:1px solid #d5c6ab;padding:.8rem;border-radius:12px;gap:8px;margin-bottom:.7rem}
+.guinea-shop-hero img{width:min(45%,160px);height:auto;display:block}
+.guinea-shop-hero h2,.guinea-shop-hero p{margin:.2rem 0}
+.guinea-count{font-size:.8rem;color:#7c6350;margin-top:.4rem}
+.guinea-vouchers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guinea-vouchers div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 8px;border:1px solid #d2c3aa;background:#fcf8ef;border-radius:8px}
+.guinea-vouchers span{font-size:.79rem}.guinea-vouchers strong{color:#724c39}
+.guinea-tabs{display:flex;gap:6px;margin:12px 0 8px}
+.guinea-tabs button{flex:1;min-height:44px;border:1px solid #b7a78a;background:#f3ead8;border-radius:8px;color:inherit;font-weight:bold}
+.guinea-tabs button[aria-pressed=true]{background:#647f65;color:white;border-color:#647f65}
+.guinea-default{margin-bottom:8px;font-size:.84rem}
+.guinea-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guinea-product{min-width:0;min-height:118px;padding:4px;background:#fbf4e6;border:1px solid #d7cbb8;border-radius:9px;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center}
+.guinea-product img{width:min(100%,130px);height:auto;display:block}.guinea-product strong{font-size:.85rem;overflow-wrap:anywhere}.guinea-product small{font-size:.72rem;color:#796857}.guinea-product.equipped{border:2px solid #638371;background:#eaf0dc}.guinea-product:disabled{opacity:.62}
+@media(min-width:740px){.guinea-catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -264,7 +264,7 @@ function showChart(b,back=null,fit=true){
  const guide=mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄을 추가했어요. 홀수 단은 오른쪽부터, 짝수 단은 왼쪽부터 읽으세요.':'오른쪽 아래부터 한 줄씩 읽으세요. 한 칸은 동작 하나이며, 늘림은 2코를 만듭니다. 회색은 비어 있는 자리, 노랑은 확인할 단입니다.'
  show('도안 공방 · 기호 도안',`<div class="row"><h2>${escapeHtml(b.title)}</h2><span class="space"></span>${btn('toEdit','원문 수정')}${btn('saveChart','보관소에 저장','primary')}</div>
  <div class="${flagged.length?'warn':'good'}"><strong>${summary}</strong>　${!mesh?(b.uk?'영국식':'미국식')+' · 코 수 기준':''}
- ${flagged.length?'<button class="tiny" id="findIssue">첫 확인 단으로 이동 ↓</button>':''}</div>
+ ${flagged.length?'<button class="tiny" id="findIssue">첫 확인 단으로 이동 ↓</button>':''}<div class="progress-line noprint" id="chartProgress"><progress max="100"></progress><small></small></div></div>
  <p>${guide}</p><p class="subtle">가로·세로 5칸마다 진한 선과 숫자를 표시합니다. ${mesh?'무늬를 누르면 칸을 바꿀 수 있어요.':'원형 도안도 단별로 펼쳐 보입니다.'}</p>
  ${b.reference?'<div class="note">알파카 참 · 원문을 대조한 요약입니다. 실 교체, 꼬리, 귀·다리 조립과 기호 위치는 종이 도안의 그림을 함께 확인하세요.</div>':''}
  <div class="actions">${btn('fitGrid',fit?'격자 크게 보기':'격자 한눈에 보기')}${btn('chartText','텍스트 받기')}${printControls()}</div>
@@ -278,7 +278,7 @@ function showChart(b,back=null,fit=true){
  $('#toEdit').onclick=()=>convertStudio(b.mode)
  setupSheetPrinting(()=>b.title,groups)
  $('#chartText').onclick=()=>download(b.title+'.txt',lines.join('\r\n'))
- $('#top').onclick=()=>room.scrollTop=0
+ $('#top').onclick=()=>view.scrollTop=0
  if($('#findIssue'))$('#findIssue').onclick=()=>$('.problem').scrollIntoView({block:'center'})
  function save(title){
   const {pages,...doc}=b
@@ -287,9 +287,12 @@ function showChart(b,back=null,fit=true){
   return true
  }
  $('#saveChart').onclick=$('#save2').onclick=()=>askName(b.title,save)
+ const allKeys=groups.flatMap((g,j)=>g.rows.map((_,k)=>j+'-'+k))
+ const progress=()=>{const t=Exhibition.status(b,{keys:allKeys});$('#chartProgress progress').value=t.percent;$('#chartProgress small').textContent='완료 '+t.done+'/'+t.total+'단 · '+t.percent+'%'+(t.percent>=90?' · 전시 준비 대상':'')}
+ progress()
  $$('[data-check]').forEach(el=>el.onchange=()=>{
   b.done[el.dataset.check]=el.checked;el.closest('tr').classList.toggle('done',el.checked)
-  if(b.id)save(b.title)
+  progress();save(b.title)
  })
  $$('[data-line]').forEach(el=>el.onclick=()=>{
   let raw=b.source.split('\n'),i=+el.dataset.line,p=raw.slice(0,i).reduce((n,s)=>n+s.length+1,0)

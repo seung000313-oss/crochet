@@ -32,7 +32,7 @@ function askName(title,commit,rename=false){
   if(!value){error.textContent='도안 이름을 입력해 주세요.';input.focus();return}
   if(!commit(value)){error.textContent='저장할 수 없어요. 브라우저 저장 공간을 확인해 주세요.';return}
   modal.close()
-  toast(rename?'이름을 변경했습니다.':'도안과 진도를 저장했습니다.')
+  if($('#notice').textContent!=='뜨개 전시실에 작품이 추가되었습니다')toast(rename?'이름을 변경했습니다.':'도안과 진도를 저장했습니다.')
  }
  modal.showModal();input.select()
 }
@@ -41,11 +41,13 @@ function saveProject(project,item){
  const id=project.id??(crypto.randomUUID?.()||Date.now().toString(36)),date=new Date().toLocaleString('ko-KR')
  if(!write('projects',[{...item,id,date},...records.filter(r=>r.id!==id)]))return false
  Object.assign(project,{id,date,title:item.title})
+ GuineaShop.complete({...item,id,date})
+ Exhibition.sync({...item,id,date},{notify:true})
  return true
 }
 const defaults={stitches:25,rows:22,yarn:'',hook:''}
 let draft=null,pic=null,sel=0
-const openPlace=[studio,gauge,checker,library,archive]
+const openPlace=[studio,gauge,checker,library,archive,exhibition,guineaShop]
 places.forEach(([name,desc,x,y,color],i)=>{
  let a=document.createElement('button'),b=document.createElement('button')
  a.className='spot';a.style.left=x/544*100+'%';a.style.top=y/392*100+'%';a.textContent=name
@@ -57,23 +59,23 @@ places.forEach(([name,desc,x,y,color],i)=>{
  $('#spots').append(a);$('#buildings').append(b)
 })
 drawTown()
+setTimeout(()=>{Exhibition.restore();GuineaShop.sync()},0)
 $('#close').onclick=()=>room.close()
-$('#help').onclick=help;$('#example').onclick=sample
+$('#help').onclick=help
 function studio(){
  show('도안 공방',`${workTabs('photo')}<h2>완성품 사진으로 도안 만들기</h2>
  <p class="gap">한 작품을 정면에서 찍은 사진을 골라 주세요. 배경과 실 색의 차이가 클수록 윤곽이 잘 잡혀요.</p>
  <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden style="display:none">
  <button class="drop" id="drop"><b>＋</b>사진 선택 또는 끌어놓기<small>JPG · PNG · WebP · AVIF · 최대 25MB</small></button>
  <p id="error" role="alert"></p>
- <div class="note">사진은 이 브라우저에서만 처리해요. 완성 높이와 게이지를 입력하면 사진의 윤곽을 바탕으로 짧은뜨기 입체 도안을 추정합니다.</div>
- <div class="actions">${btn('try','알파카 참 예시 보기')}${draft?btn('resume','작업 이어가기','primary'):''}</div>`,null,true)
+ <div class="note">사진은 이 브라우저에서만 처리해요. 사진 윤곽을 자동으로 읽고 기본 크기와 게이지로 짧은뜨기 입체 도안을 추정합니다.</div>
+ <div class="actions">${draft?btn('resume','작업 이어가기','primary'):''}</div>`,null,true)
  bindTabs()
  const drop=$('#drop'),file=$('#file')
  drop.onclick=()=>file.click();file.onchange=()=>loadFile(file.files[0])
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')}
  drop.ondragleave=()=>drop.classList.remove('active')
  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('active');loadFile(e.dataTransfer.files[0])}
- $('#try').onclick=()=>sample(studio)
  if(draft)$('#resume').onclick=edit
 }
 async function loadFile(file){
@@ -157,6 +159,7 @@ function bindPhoto(){
  $('#recalc').onclick=()=>{if(confirm('선택한 부위를 지우고 사진 전체에서 다시 찾을까요?')){analyze();changed();edit()}}
 }
 function changed(){draft.done={};delete draft.id}
+function presets(id,title,values,current,custom='직접 조정'){return '<label>'+title+'<select id="'+id+'">'+values.map(([v,t])=>'<option value="'+escapeHtml(v)+'" '+(String(v)===String(current)?'selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'<option value="custom" '+(!values.some(([v])=>String(v)===String(current))?'selected':'')+'>'+custom+'</option></select></label>'}
 function edit(){
  const a=draft,p=a.parts[sel]
  show('도안 공방',`<form id="editor"><div class="split">
@@ -165,15 +168,18 @@ function edit(){
  ${photoTools.controls(true)}
  <div class="row"><label style="flex:1">배경 제거 강도<input type="range" id="threshold" min="4" max="100" value="${a.threshold}"></label><button type="button" class="tiny" id="recalc">부위 다시 찾기</button></div>
  <div class="warn" id="segWarning" ${pic.seg.ok?'hidden':''}>배경 구분이 어려워요. 사진 위에서 부위를 선택한 뒤 모양과 치수를 확인하세요.</div>`:'<div class="note">보관소에는 사진을 제외한 윤곽과 치수만 저장됩니다.</div>'}
+ <div class="quick-fields">${presets('sizePreset','작품 크기',[['8','작은 소품 · 8cm'],['12','기본 · 12cm'],['18','인형 · 18cm'],['25','큰 인형 · 25cm']],a.height)}${presets('gaugePreset','게이지',[['current','현재 값 · '+a.stitches+'코 × '+a.rows+'단'],['sample','예시 · 25코 × 22단']],'current')}</div>
+ <details class="advanced-inputs" id="sizeDetails"><summary>이름 · 실제 치수 · 게이지 수정</summary>
  ${field('title','도안 이름',a.title)}
  <div class="fields">${number('height','높이 (cm)',a.height,1,60,.1)}${number('stitches','10cm 코 수',a.stitches,5,60,.1)}${number('rows','10cm 단 수',a.rows,5,60,.1)}</div>
- <p class="subtle">완성 높이를 바꾸면 모든 부위가 비례해서 바뀝니다. 기본 게이지 25코 × 22단은 알파카 예시 값입니다.</p>
+ <p class="subtle">완성 높이를 바꾸면 모든 부위가 비례해서 바뀝니다. 기본 게이지 25코 × 22단은 알파카 예시 값입니다.</p></details>
  </section><section>
  <div class="row"><h3>부위별 설정</h3><div class="space"></div><button type="button" class="tiny" id="add">＋ 부위 추가</button></div>
  <div class="chips">${a.parts.map((q,i)=>`<button type="button" data-index="${i}" class="${sel===i?'sel':''}">${i+1} ${escapeHtml(q.name)}</button>`).join('')}</div>
- <div class="fields two">${field('name','부위 이름',p.name)}<label>모양<select id="shape">${Object.entries({photo:'사진 윤곽',ball:'둥근 타원',tube:'원통',cone:'뾰족한 원뿔'}).map(([v,s])=>`<option value="${v}" ${v===p.shape?'selected':''}>${s}</option>`).join('')}</select></label></div>
+ <div class="quick-fields">${presets('partPreset','부위 선택',[['몸통','몸통'],['머리','머리'],['귀','귀 한 쌍'],['팔','팔 한 쌍'],['다리','다리 한 쌍'],['꼬리','꼬리']],p.name)}</div>
+ <details class="advanced-inputs" id="partDetails"><summary>부위 치수 · 색 · 수량 수정</summary><div class="fields two">${field('name','부위 이름',p.name)}<label>모양<select id="shape">${Object.entries({photo:'사진 윤곽',ball:'둥근 타원',tube:'원통',cone:'뾰족한 원뿔'}).map(([v,s])=>`<option value="${v}" ${v===p.shape?'selected':''}>${s}</option>`).join('')}</select></label></div>
  <div class="fields">${number('width','가로 (cm)',p.width,.5,60,.1)}${number('length','세로 (cm)',p.height,.5,60,.1)}${number('depth','두께 (%)',p.depth,15,150)}</div>
- <div class="fields">${number('qty','수량',p.qty,1,20)}<label>실 색<input type="color" id="color" value="${p.color}"></label><label>끝처리<select id="open"><option value="0">조이기</option><option value="1" ${p.open?'selected':''}>열어두기</option></select></label></div>
+ <div class="fields">${number('qty','수량',p.qty,1,20)}<label>실 색<input type="color" id="color" value="${p.color}"></label><label>끝처리<select id="open"><option value="0">조이기</option><option value="1" ${p.open?'selected':''}>열어두기</option></select></label></div></details>
  <div class="preview"><canvas id="model" width="240" height="210"></canvas><div><strong id="summary"></strong><p class="subtle">단별 둘레 예상도 · 두께 100%는 가로와 깊이가 같은 원형 단면입니다.</p></div></div>
  ${a.parts.length>1?'<button class="tiny danger" type="button" id="remove">현재 부위 삭제</button>':''}
  </section></div>
@@ -182,7 +188,7 @@ function edit(){
  if(pic)bindPhoto()
  const update=()=>{
   if(!$('#editor').checkValidity())return false
-  const before=JSON.stringify([p,a.title,a.height,a.stitches,a.rows])
+  const before=JSON.stringify([p,a.height,a.stitches,a.rows])
   const old=a.height
   for(const key of ['height','stitches','rows'])a[key]=+$('#'+key).value
   a.title=$('#title').value.trim()||'나의 도안'
@@ -193,7 +199,7 @@ function edit(){
   p.name=$('#name').value.trim()||'부위';p.color=$('#color').value;p.shape=$('#shape').value;p.open=$('#open').value==='1'
   for(let key of ['width','depth','qty'])p[key]=+$('#'+key).value
   p.height=+$('#length').value
-  if(JSON.stringify([p,a.title,a.height,a.stitches,a.rows])!==before)changed()
+  if(JSON.stringify([p,a.height,a.stitches,a.rows])!==before)changed()
   $('.chips .sel').textContent=(sel+1)+' '+p.name
   const rs=rounds(p,a);model($('#model'),p,rs,a)
   $('#summary').textContent=rs.length+'단 · 최대 '+Math.max(...rs.map(r=>r.total))+'코'
@@ -201,6 +207,10 @@ function edit(){
  }
  $('#editor').oninput=e=>{if(!['threshold','height'].includes(e.target.id))update()}
  $('#height').onchange=update;update()
+ $('#sizePreset').onchange=e=>{if(e.target.value==='custom')$('#sizeDetails').open=true;else{$('#height').value=e.target.value;update()}}
+ $('#gaugePreset').onchange=e=>{if(e.target.value==='custom')$('#sizeDetails').open=true;else if(e.target.value==='sample'){$('#stitches').value=25;$('#rows').value=22;update();e.target.options[0].textContent='현재 값 · 25코 × 22단'}}
+ $('#partPreset').onchange=e=>{let name=e.target.value;if(name==='custom')return $('#partDetails').open=true;$('#name').value=name;$('#qty').value=['귀','팔','다리'].includes(name)?2:1;$('#open').value=['귀','팔','다리','꼬리'].includes(name)?'1':'0';if(['팔','다리','꼬리'].includes(name))$('#shape').value='tube';update()}
+ $('#editor').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true)
  $('#editor').onsubmit=e=>{e.preventDefault();if(update())result(a,edit)}
  $('#replace').onclick=studio
  $$('[data-index]').forEach(b=>b.onclick=()=>{if($('#editor').reportValidity()&&update()){sel=+b.dataset.index;edit()}})
@@ -249,7 +259,7 @@ function result(a,back){
  lines.push('',assembly)
  show('완성품 사진 · 추정 도안',`<div class="row"><h2>${escapeHtml(a.title)}</h2><div class="space"></div>${btn('modify','치수 수정')}${btn('store','보관소에 저장','primary')}</div>
  <p class="gap">${escapeHtml(lines[1])}</p>
- <div class="good">단별 코 수 검산 완료 · 부위 ${a.parts.length}종 · 총 ${count.toLocaleString()}코 <span class="noprint" id="progress"></span></div>
+ <div class="good">단별 코 수 검산 완료 · 부위 ${a.parts.length}종 · 총 ${count.toLocaleString()}코 <div class="noprint progress-line" id="progress"><progress max="100"></progress><small></small></div></div>
  <div class="warn">사진에서 보이지 않는 뒷면은 앞면과 대칭으로 가정했습니다. 부위별 단색 도안이며, 실물 치수·배색·봉제 위치는 시험뜨기로 확인하세요.</div>
  <p>${lines[3]}<br>${lines[4]}</p>
  <div class="actions">${btn('export','텍스트 내려받기')}${printControls()}</div>
@@ -271,7 +281,7 @@ function result(a,back){
   alignGrids(area)
  })
  const totalRows=all.reduce((n,rs,i)=>n+rs.length*a.parts[i].qty,0)
- const progress=()=>$('#progress').textContent=' · 완료 '+Object.values(a.done).filter(Boolean).length+'/'+totalRows+'단'
+ const keys=all.flatMap((rs,i)=>Array.from({length:a.parts[i].qty},(_,j)=>rs.map(r=>i+'-'+r.i+(j?':'+j:''))).flat());const progress=()=>{const t=Exhibition.status(a,{keys});$('#progress progress').value=t.percent;$('#progress small').textContent='완료 '+t.done+'/'+t.total+'단 · '+t.percent+'%'+(t.percent>=90?' · 전시 준비 대상':'')}
  $$('[data-piece]').forEach(el=>el.onclick=()=>{
   const work=el.closest('.work')
   work.querySelectorAll('[data-piece]').forEach(b=>b.classList.toggle('sel',el===b))
@@ -285,7 +295,7 @@ function result(a,back){
  progress()
  $$('[data-row]').forEach(el=>el.onchange=()=>{
   a.done[el.dataset.row]=el.checked;el.closest('tr').classList.toggle('done',el.checked);progress()
-  if(a.id)save(a.title)
+  save(a.title)
  })
  function save(title){
   if(!saveProject(a,{...a,title}))return false
@@ -293,7 +303,7 @@ function result(a,back){
   return true
  }
  $('#store').onclick=$('#saveBottom').onclick=()=>askName(a.title,save)
- $('#up').onclick=()=>room.scrollTop=0
+ $('#up').onclick=()=>view.scrollTop=0
  setupSheetPrinting(()=>a.title,all.map((rows,i)=>({rows,name:a.parts[i].name+' × '+a.parts[i].qty+'개',legend:'× 짧은뜨기　∨ 늘림　∧ 줄임　첫 단은 매직링'})))
  $('#export').onclick=()=>download(a.title+'.txt',lines.join('\r\n'))
  $('#modify').onclick=()=>{if(a!==draft){draft=a;pic=null;sel=0}edit()}
@@ -322,6 +332,7 @@ function archive(){
    if(!item)return false
    item.title=title
    if(!write('projects',list))return false
+   Exhibition.rename(r.id,title)
    for(const current of [draft,...Object.values(drafts)])if(current?.id===r.id)current.title=title
    archive()
    return true
@@ -334,9 +345,11 @@ function archive(){
 function gauge(){
  const g=read('gauge',defaults)
  show('실 가게',`<h2>게이지 계산기</h2><p class="gap">같은 실과 바늘로 짧은뜨기를 해 보세요. 편물 가운데에서 가로와 세로를 재고 코 수와 단 수를 세어 주세요.</p>
- <form id="gauge"><div class="fields two">${field('yarn','실 이름 (선택)',g.yarn)}${field('hook','바늘 호수 (선택)',g.hook)}
- ${number('sw','가로 (cm)',10,1,100,.1)}${number('sh','세로 (cm)',10,1,100,.1)}
- ${number('sx','가로 코 수',g.stitches,1,500,.1)}${number('sy','세로 단 수',g.rows,1,500,.1)}</div>
+ <form id="gauge"><div class="quick-fields">${presets('yarnPreset','실 종류',[['','미지정'],['면사','면사'],['울','울'],['아크릴','아크릴'],['부클레','부클레'],['혼방','혼방']],g.yarn)}${presets('hookPreset','바늘',[['','미지정'],['2.0mm','2.0mm'],['2.5mm','2.5mm'],['3.0mm','3.0mm'],['3.5mm','3.5mm'],['4.0mm','4.0mm'],['5.0mm','5.0mm']],g.hook)}
+ </div><details class="advanced-inputs" id="gaugeDetails"><summary>실 이름 / 바늘 직접 입력</summary><div class="fields two">${field('yarn','실 이름 (선택)',g.yarn)}${field('hook','바늘 호수 (선택)',g.hook)}</div></details>
+ <div class="quick-fields">${presets('swatch','시험뜨기 측정 크기',[['10','10 × 10cm'],['5','5 × 5cm'],['15','15 × 15cm']],'10')}</div><details class="advanced-inputs" id="swatchDetails"><summary>측정 크기 직접 조정</summary><div class="fields two">
+ ${number('sw','가로 (cm)',10,1,100,.1)}${number('sh','세로 (cm)',10,1,100,.1)}</div></details>
+ <div class="fields two">${number('sx','가로 코 수',g.stitches,1,500,.1)}${number('sy','세로 단 수',g.rows,1,500,.1)}</div>
  <div id="answer" class="note"></div><button class="btn primary">새 도안의 기본값으로 저장</button></form>`,null,true)
  $('#yarn').required=$('#hook').required=false
  function calculate(){
@@ -346,23 +359,27 @@ function gauge(){
   return ok?{stitches,rows,yarn:$('#yarn').value,hook:$('#hook').value}:null
  }
  calculate();$('#gauge').oninput=calculate
+ for(const key of ['yarn','hook'])$('#'+key+'Preset').onchange=e=>{if(e.target.value==='custom'){$('#gaugeDetails').open=true;$('#'+key).focus()}else{$('#'+key).value=e.target.value;calculate()}}
+ $('#swatch').onchange=e=>{if(e.target.value==='custom')$('#swatchDetails').open=true;else{$('#sw').value=$('#sh').value=e.target.value;calculate()}}
+
  $('#gauge').onsubmit=e=>{e.preventDefault();let v=calculate();if(v&&write('gauge',v)){studio();toast('다음 사진부터 적용합니다.')}}
 }
 function checker(){
- show('검산소',`<h2>한 단씩 코 수 검산</h2><p class="gap">짧은뜨기 한 바퀴 기준입니다. 기둥코와 연결용 빼뜨기는 제외하세요.</p>
- <form id="check"><div class="fields two">${number('prev','이전 단 코 수',18,1,2000)}${number('target','목표 코 수',24,1,4000)}</div>
- ${field('formula','이번 단 뜨는 순서','(2X V) × 6')}<div class="note">X 짧은뜨기 · V 늘림 · A 줄임<br>2X는 짧은뜨기 두 번, (2X V) × 6은 묶음을 여섯 번 반복합니다. sc, inc, sc2tog도 쓸 수 있어요.</div>
- <button class="btn primary">검산하기</button><div id="answer" aria-live="polite"></div></form>`,null,true)
+ show('자동 검산',`<h2>코 수 자동 확인</h2><p class="gap">도안 공방에서는 각 단을 자동으로 검산합니다. 여기서는 뜨는 중인 한 단을 빠르게 확인할 수 있어요.</p>
+ <form id="check"><div class="quick-fields">${presets('formulaPreset','뜨는 방식',[['(2X V) × 6','늘림 · 18 → 24코'],['(2X A) × 6','줄임 · 24 → 18코'],['24X','그대로 · 24코']], '(2X V) × 6','기호 직접 입력')}</div>
+ <details class="advanced-inputs" id="formulaDetails"><summary>기호와 비교할 코 수 직접 입력</summary>
+ ${field('formula','이번 단 뜨는 순서','(2X V) × 6')}
+ <label>이전 단 코 수 (선택)<input type="number" id="prev" min="1" max="4000" placeholder="자동 계산"></label><label>목표 코 수 (선택)<input type="number" id="target" min="1" max="4000" placeholder="자동 계산"></label>
+ <p class="subtle">X 짧은뜨기 · V 늘림 · A 줄임. sc, inc, sc2tog도 가능합니다.</p></details>
+ <div id="answer" aria-live="polite"></div><div class="actions">${btn('checkerStudio','도안 공방으로','primary')}</div></form>`,null,true)
  const check=e=>{
-  e?.preventDefault()
-  let box=$('#answer')
-  try{
-   const {used,made}=verify(parseOps($('#formula').value)),ok=used===+$('#prev').value&&made===+$('#target').value
-   box.className=ok?'good':'warn'
-   box.textContent=(ok?'일치합니다. ':'코 수를 확인하세요. ')+'이전 단 '+$('#prev').value+'코 중 '+used+'코 사용 · 완성 '+made+'코 / 목표 '+$('#target').value+'코'
+  e?.preventDefault();let box=$('#answer')
+  try{const {used,made}=verify(parseOps($('#formula').value)),prev=$('#prev').value,target=$('#target').value,valid=(!prev||used===+prev)&&(!target||made===+target)
+   box.className=valid?'good':'warn';box.textContent=(valid?'자동 계산: ':'입력한 코 수와 불일치: ')+used+'코 사용 → '+made+'코 완성 ('+(made-used>=0?'+':'')+(made-used)+')'+(prev||target?' · 입력값 비교':' · 이전 단과 목표를 넣으면 대조할 수 있습니다.')
   }catch(err){box.className='warn';box.textContent=err.message}
  }
- $('#check').onsubmit=check;$('#check').oninput=()=>$('#answer').replaceChildren();check()
+ $('#formulaPreset').onchange=e=>{if(e.target.value==='custom')$('#formulaDetails').open=true;else{$('#formula').value=e.target.value;$('#prev').value=$('#target').value='';check()}}
+ $('#check').onsubmit=check;$('#check').oninput=()=>check();$('#checkerStudio').onclick=e=>{e.preventDefault();studio()};check()
 }
 const terms=[
  ['○','ch','사슬뜨기','鎖編み','시작 사슬과 기둥코는 구분'],
@@ -418,7 +435,7 @@ function help(){
  <h3>1. 실 가게에서 게이지 맞추기</h3><p>사용할 실로 시험뜨기를 한 다음 코와 단 수를 재세요. 생략하면 예시의 25코 × 22단으로 시작합니다.</p>
  <h3>2. 도안 공방에 완성품 사진 넣기</h3><p>밝기가 고른 단색 배경에 세워 정면을 촬영하세요. 세로 축을 중심으로 돌아가는 모양이 잘 맞습니다. 종이 도안이나 여러 작품이 함께 찍힌 사진은 피하세요.</p>
  <h3>3. 부위와 크기 조정하기</h3><p>먼저 전체 높이를 입력하세요. 몸통, 머리, 귀 등을 추가한 뒤 각 부위를 위아래로 곧게 감싸도록 드래그하세요. 팔처럼 겹친 부분은 원통을 골라 실제 치수를 입력하고 한 쌍은 수량을 2로 바꾸세요.</p>
- <h3>4. 코 수와 모양 확인하기</h3><p>각 단의 코 수 계산과 실제 모양은 다를 수 있어요. 작은 부위부터 떠 보고 치수를 조정하세요. 보관소에 저장한 뒤에는 체크한 진도가 자동 저장됩니다.</p>
+ <h3>4. 코 수와 모양 확인하기</h3><p>각 단의 코 수 계산과 실제 모양은 다를 수 있어요. 작은 부위부터 떠 보고 치수를 조정하세요. 첫 단을 체크하면 도안과 진도가 자동 저장됩니다. 90%부터 이 기기에서 전시용 조형물을 준비하고 모든 단을 마치면 전시실에 올립니다.</p>
  <div class="actions"><a href="guide.txt" download class="btn">추천 지시문 받기</a>${btn('go','도안 공방으로','primary')}</div>`,null,true)
  $('#go').onclick=studio
 }
