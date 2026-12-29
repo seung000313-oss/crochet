@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한코 뜨개마을 · 사진으로 만드는 코바늘 도안</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script defer src="town.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="notation.js"></script>
+<script defer src="grid.js"></script>
+<script defer src="photo-tools.js"></script>
+<script defer src="reader.js"></script>
+<script defer src="convert.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><canvas width="24" height="24" id="logo" aria-hidden="true"></canvas><h1>한코 뜨개마을</h1><div class="space"></div><button id="help">?　이용 안내</button></header>
+<main>
+<section id="map" aria-label="뜨개마을 지도">
+<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+<div id="island"><canvas id="town" width="544" height="392"></canvas><div id="spots"></div></div>
+</section>
+<nav aria-label="건물 목록">
+<div class="intro"><h2>마을 지도</h2><span>건물 5개</span></div>
+<p>건물을 누르면 작업실로 들어가요.</p>
+<div id="buildings"></div>
+<button id="example"><b>▤</b> 알파카 참 도안 예시 <span>↗</span></button>
+</nav>
+</main>
+<dialog id="room" aria-labelledby="roomtitle"><div class="caption"><button id="back" aria-label="뒤로">←</button><h2 id="roomtitle"></h2><div class="space"></div><button id="close" aria-label="마을로 돌아가기">×</button></div><div id="view"></div></dialog>
+<dialog id="nameDialog" aria-labelledby="nameHeading">
+ <form id="nameForm">
+  <h2 id="nameHeading">보관소에 저장</h2>
+  <label>도안 이름<input id="projectName" required maxlength="48" autocomplete="off" autofocus></label>
+  <p id="nameWarning" role="alert"></p>
+  <div class="actions"><button type="button" class="btn" id="cancelName">취소</button><button class="btn primary" id="confirmName">저장</button></div>
+ </form>
+</dialog>
+<div role="status" id="notice"></div>
+</body></html>
