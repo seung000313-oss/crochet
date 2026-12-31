@@ -36,10 +36,10 @@ const filetExample=`...........
 .....#.....
 ...........`
 function workTabs(active){
- return '<div class="workTabs">'+[['photo','완성품 사진'],['text','기존 도안 변환'],['filet','방안뜨기']].map(([id,title])=>'<button data-mode="'+id+'" aria-pressed="'+(active===id)+'">'+title+'</button>').join('')+'</div>'
+ return '<div class="workTabs">'+[['photo','완성품 사진'],['object','사물 사진'],['text','기존 도안 변환'],['filet','방안뜨기']].map(([id,title])=>'<button data-mode="'+id+'" aria-pressed="'+(active===id)+'">'+title+'</button>').join('')+'</div>'
 }
 function bindTabs(){
- $$('[data-mode]').forEach(t=>t.onclick=()=>t.dataset.mode==='photo'?studio():convertStudio(t.dataset.mode))
+ $$('[data-mode]').forEach(t=>t.onclick=()=>t.dataset.mode==='photo'?studio():t.dataset.mode==='object'?objectStudio():convertStudio(t.dataset.mode))
 }
 function blankBook(mode){
  return {mode,title:mode==='filet'?'방안뜨기 도일리':'나의 기호 도안',source:'',original:'',lang:'eng',uk:false,filled:false,page:0,pages:[],done:{}}
@@ -208,7 +208,7 @@ function convertStudio(mode){
   finally{controls.forEach(x=>x.disabled=false);work.removeAttribute('aria-busy')}
  }
 }
-function bindPage(page){
+function bindPage(page,onChange=()=>{}){
  const c=$('#pageCanvas'),ctx=c.getContext('2d'),size=$('#areaSize')
  c.width=page.canvas.width;c.height=page.canvas.height
  function draw(box=page.box){
@@ -224,25 +224,34 @@ function bindPage(page){
   ctx.lineWidth=Math.max(1,c.width/c.getBoundingClientRect().width*1.7)
   ctx.strokeStyle='#266cf4';ctx.strokeRect(x,y,w,h)
  }
- draw();$('#uncrop').onclick=()=>{delete page.box;draw()}
+ function refresh(){draw();onChange()}
+ draw();$('#uncrop').onclick=()=>{delete page.box;refresh()}
  bindFrame(c,b=>draw(b?[b.x,b.y,b.w,b.h]:page.box),({x,y,w,h})=>{
   if(w===c.width&&h===c.height)delete page.box
   else page.box=[x,y,w,h]
-  draw()
+  refresh()
  })
- photoTools.bind(page,draw)
+ photoTools.bind(page,refresh)
+}
+function chartGroups(b){
+ if(b.mode==='color')return [{name:'짧은뜨기 배색',rows:colorRows(b)}]
+ if(b.mode==='filet')return [{name:'방안뜨기',rows:filetRows(b.source,b.filled)}]
+ return crochet.parse(b.source,b.uk)
 }
 function showChart(b,back=null,fit=true){
- const mesh=b.mode==='filet',groups=mesh?[{name:'방안뜨기',rows:filetRows(b.source,b.filled)}]:crochet.parse(b.source,b.uk)
+ const mesh=b.mode==='filet',color=b.mode==='color',blocks=mesh||color
+ const groups=chartGroups(b)
  if(!groups.length)throw Error('단별 설명을 적어 주세요.')
  const rows=groups.flatMap(g=>g.rows),flagged=rows.filter(r=>r.issues.length||r.estimate),cols=rows[0].ops.length
- const summary=mesh?'완성 '+cols+'칸 × '+rows.length+'단 · 원본 '+(cols-2)+'칸 × '+(rows.length-3)+'단':rows.length+'단 중 '+flagged.length+'단 확인 필요'
- const lines=[b.title,summary,mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄 추가':'× 짧은뜨기 · ∨ 늘림 · ∧ 줄임 · '+(b.uk?'영국식':'미국식')+' 입력']
+ const summary=color?cols+'코 × '+rows.length+'단 · '+b.palette.length+'색':mesh?'완성 '+cols+'칸 × '+rows.length+'단 · 원본 '+(cols-2)+'칸 × '+(rows.length-3)+'단':rows.length+'단 중 '+flagged.length+'단 확인 필요'
+ const yarns=color?b.palette.map((c,i)=>'ABCDEFGH'[i]+' '+c).join('　'):''
+ const start='사슬 '+(cols+1)+'코를 만들고 바늘에서 두 번째 사슬부터 한 칸에 짧은뜨기 한 코씩 뜨세요. 매 단 기둥사슬 1코를 뜨고 돌려요. 기둥사슬은 코 수에서 빼세요. 홀수 단은 오른쪽부터, 짝수 단은 왼쪽부터 읽으세요.'
+ const lines=[b.title,summary,color?start+'\r\n'+yarns:mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄 추가':'× 짧은뜨기 · ∨ 늘림 · ∧ 줄임 · '+(b.uk?'영국식':'미국식')+' 입력']
  const html=groups.map((g,j)=>{
   lines.push('',g.name)
   const used=new Set(g.rows.flatMap(r=>r.ops))
-  const legend=mesh?'□ 빈칸　■ 채운 칸':Array.from(used).map(op=>crochet.symbols[op]+' '+crochet.names[op]).join('　')
-  g.legend=mesh?'□ 빈칸　■ 채운 칸　홀수 단 ←　짝수 단 →':legend+(g.rows.some(r=>r.issues.length||r.estimate)?'　※ 확인할 단 있음':'')
+  const legend=color?yarns:mesh?'□ 빈칸　■ 채운 칸':Array.from(used).map(op=>crochet.symbols[op]+' '+crochet.names[op]).join('　')
+  g.legend=blocks?(color?'시작 사슬 '+(cols+1)+'코　':'')+legend+'　홀수 단 ←　짝수 단 →':legend+(g.rows.some(r=>r.issues.length||r.estimate)?'　※ 확인할 단 있음':'')
   const t=g.rows.map((r,k)=>{
    let id=j+'-'+k,issues=[...r.issues]
    if(r.estimate)issues.push('배치 추정 · 원본 대조 필요')
@@ -252,20 +261,21 @@ function showChart(b,back=null,fit=true){
    <td><label><input type="checkbox" data-check="${id}" ${b.done[id]?'checked':''}>${r.i}단</label></td>
    <td><div>${escapeHtml(desc)}</div>${r.note?'<p class="subtle">'+escapeHtml(r.note)+'</p>':''}
    ${issues.length?'<div class="problem">'+escapeHtml(issues.join(' · '))+'</div>':''}
-   ${mesh?'':`<div class="sourceLine"><span>${escapeHtml(r.raw)}</span> <button class="tiny" data-line="${r.line}">수정</button></div>`}
+   ${blocks?'':`<div class="sourceLine"><span>${escapeHtml(r.raw)}</span> <button class="tiny" data-line="${r.line}">수정</button></div>`}
    ${r.fix?`<button class="suggest" data-fix="${r.line}">목표 코 수 기준 수정안　${escapeHtml(r.fix)}　적용</button>`:''}</td>
    <td>${count}${mesh?'칸':'코'}</td></tr>`
   }).join('')
   return `<section class="work"><h3>${escapeHtml(g.name)}</h3>
   <p class="legend">${legend}</p>
+  ${color?yarnTools(b):''}
   <div class="gridArea${fit?' fit':''}">${stitchGrid(g.rows)}</div>
-  <table class="readTable"><thead><tr><th>단</th><th>${mesh?'뜨는 방향과 칸 수':'한국어 풀이와 원문'}</th><th>완성</th></tr></thead><tbody>${t}</tbody></table></section>`
+  <table class="readTable"><thead><tr><th>단</th><th>${color?'뜨는 방향과 색상별 코 수':mesh?'뜨는 방향과 칸 수':'한국어 풀이와 원문'}</th><th>완성</th></tr></thead><tbody>${t}</tbody></table></section>`
  }).join('')
- const guide=mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄을 추가했어요. 홀수 단은 오른쪽부터, 짝수 단은 왼쪽부터 읽으세요.':'오른쪽 아래부터 한 줄씩 읽으세요. 한 칸은 동작 하나이며, 늘림은 2코를 만듭니다. 회색은 비어 있는 자리, 노랑은 확인할 단입니다.'
- show('도안 공방 · 기호 도안',`<div class="row"><h2>${escapeHtml(b.title)}</h2><span class="space"></span>${btn('toEdit','원문 수정')}${btn('saveChart','보관소에 저장','primary')}</div>
- <div class="${flagged.length?'warn':'good'}"><strong>${summary}</strong>　${!mesh?(b.uk?'영국식':'미국식')+' · 코 수 기준':''}
+ const guide=color?start:mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄을 추가했어요. 홀수 단은 오른쪽부터, 짝수 단은 왼쪽부터 읽으세요.':'오른쪽 아래부터 한 줄씩 읽으세요. 한 칸은 동작 하나이며, 늘림은 2코를 만듭니다. 회색은 비어 있는 자리, 노랑은 확인할 단입니다.'
+ show('도안 공방 · 기호 도안',`<div class="row"><h2>${escapeHtml(b.title)}</h2><span class="space"></span>${color?'':btn('toEdit','원문 수정')}${btn('saveChart','보관소에 저장','primary')}</div>
+ <div class="${flagged.length?'warn':'good'}"><strong>${summary}</strong>　${!blocks?(b.uk?'영국식':'미국식')+' · 코 수 기준':''}
  ${flagged.length?'<button class="tiny" id="findIssue">첫 확인 단으로 이동 ↓</button>':''}<div class="progress-line noprint" id="chartProgress"><progress max="100"></progress><small></small></div></div>
- <p>${guide}</p><p class="subtle">가로·세로 5칸마다 진한 선과 숫자를 표시합니다. ${mesh?'무늬를 누르면 칸을 바꿀 수 있어요.':'원형 도안도 단별로 펼쳐 보입니다.'}</p>
+ <p>${guide}</p><p class="subtle">가로·세로 5칸마다 진한 선과 숫자를 표시합니다. ${color?'알파벳을 고르고 칸을 눌러 칠하세요. 색상표를 누르면 해당 실 색이 한꺼번에 바뀌어요.':mesh?'무늬를 누르면 칸을 바꿀 수 있어요.':'원형 도안도 단별로 펼쳐 보입니다.'}</p>
  ${b.reference?'<div class="note">알파카 참 · 원문을 대조한 요약입니다. 실 교체, 꼬리, 귀·다리 조립과 기호 위치는 종이 도안의 그림을 함께 확인하세요.</div>':''}
  <div class="actions">${btn('fitGrid',fit?'격자 크게 보기':'격자 한눈에 보기')}${btn('chartText','텍스트 받기')}${printControls()}</div>
  ${html}<div class="actions">${btn('top','맨 위로')}${btn('save2','진도 저장','primary')}</div>`,back||(()=>convertStudio(b.mode)))
@@ -275,7 +285,7 @@ function showChart(b,back=null,fit=true){
   e.target.textContent=active?'격자 크게 보기':'격자 한눈에 보기'
   alignGrids(view)
  }
- $('#toEdit').onclick=()=>convertStudio(b.mode)
+ if(!color)$('#toEdit').onclick=()=>convertStudio(b.mode)
  setupSheetPrinting(()=>b.title,groups)
  $('#chartText').onclick=()=>download(b.title+'.txt',lines.join('\r\n'))
  $('#top').onclick=()=>view.scrollTop=0
@@ -308,8 +318,22 @@ function showChart(b,back=null,fit=true){
   list[index]=r.i+'단: '+r.fix+' ['+r.target+'] ; 수정안 적용'+(r.note?' · '+r.note:'')
   b.source=list.join('\n');changeBook(b);showChart(b,back)
  })
- if(mesh){
+ if(blocks){
   const graphs=$$('.graph')
+  function redraw(i){
+   const svg=graphs[i],top=view.scrollTop,left=svg.parentNode.scrollLeft,dy=svg.parentNode.scrollTop
+   const fitted=svg.closest('.gridArea').classList.contains('fit'),notes=$('#printNotes').checked
+   showChart(b,back,fitted);view.scrollTop=top;$('#printNotes').checked=notes
+   const frame=$$('.graph')[i].parentNode;frame.scrollLeft=left;frame.scrollTop=dy
+  }
+  $$('[data-yarn]').forEach(button=>button.onclick=()=>{
+   b.brush=+button.dataset.yarn
+   $$('[data-yarn]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)))
+  })
+  $$('[data-dye]').forEach(input=>input.onchange=()=>{
+   b.palette[+input.dataset.dye]=input.value
+   redraw(0)
+  })
   graphs.forEach((svg,i)=>{
    svg.classList.add('clickMesh')
    svg.onclick=e=>{
@@ -318,15 +342,19 @@ function showChart(b,back=null,fit=true){
     if(point.x<=40||point.y<=25||point.x>=w-40||point.y>=h-25)return
     const x=cols-1-Number(svg.dataset.gridX)-Math.floor((w-40-point.x)/24)
     const y=rows.length-1-Number(svg.dataset.gridY)-Math.floor((h-25-point.y)/24)
+    if(color){
+     const index=y*(cols+1)+x,letter='ABCDEFGH'[b.brush||0]
+     if(b.source[index]===letter)return
+     b.source=b.source.slice(0,index)+letter+b.source.slice(index+1)
+     delete b.done['0-'+(rows.length-1-y)]
+     redraw(i);return
+    }
     if(x<1||y<2||x>=cols-1||y>=rows.length-1)return toast('추가한 테두리는 원문 수정에서 변경하세요.')
     const raw=rows.slice().reverse().slice(2,-1).map(r=>r.ops.slice(1,-1).reverse().map(v=>v==='B'?'#':'.'))
     if(!b.original)b.original=b.source
     raw[y-2][x-1]=raw[y-2][x-1]==='#'?'.':'#'
     b.source=raw.map(line=>line.join('')).join('\n')
-    const top=room.scrollTop,left=svg.parentNode.scrollLeft,dy=svg.parentNode.scrollTop
-    const fitted=svg.closest('.gridArea').classList.contains('fit'),notes=$('#printNotes').checked
-    changeBook(b);showChart(b,back,fitted);room.scrollTop=top;$('#printNotes').checked=notes
-    const frame=$$('.graph')[i].parentNode;frame.scrollLeft=left;frame.scrollTop=dy
+    changeBook(b);redraw(i)
    }
   })
  }

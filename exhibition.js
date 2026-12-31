@@ -7,8 +7,8 @@ const Exhibition=(()=>{
  function info(p){
   try{
    if(p.converted){
-    const groups=p.mode==='filet'?[{name:'방안뜨기',rows:filetRows(p.source,p.filled)}]:crochet.parse(p.source,p.uk)
-    return {groups,keys:groups.flatMap((g,i)=>g.rows.map((_,j)=>i+'-'+j)),kind:p.mode==='filet'?'방안뜨기':'기호 도안'}
+    const groups=chartGroups(p)
+    return {groups,keys:groups.flatMap((g,i)=>g.rows.map((_,j)=>i+'-'+j)),kind:p.mode==='color'?'짧은뜨기 배색':p.mode==='filet'?'방안뜨기':'기호 도안'}
    }
    const groups=p.parts.map(q=>({part:q,rows:rounds(q,p)}))
    return {groups,keys:groups.flatMap((g,i)=>Array.from({length:g.part.qty},(_,j)=>g.rows.map(r=>i+'-'+r.i+(j?':'+j:''))).flat()),kind:'사진 추정 도안'}
@@ -19,7 +19,7 @@ const Exhibition=(()=>{
   return {total,done,percent:total?Math.floor(done*100/total):0}
  }
  function fingerprint(p){
-  const src=JSON.stringify(p.converted?[p.mode,p.source,p.uk,p.filled]:[p.height,p.stitches,p.rows,p.parts]),str=src||''
+  const src=JSON.stringify(p.converted?[p.mode,p.source,p.uk,p.filled,p.palette]:[p.height,p.stitches,p.rows,p.parts]),str=src||''
   let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619)
   return (h>>>0).toString(36)
  }
@@ -31,7 +31,18 @@ const Exhibition=(()=>{
    svg.push(line+c+'"/>',line+'url(#shade)" stroke="#624d39" stroke-opacity=".22" stroke-width=".5"/>')
    if(rx>6){let steps=Math.min(6,Math.ceil(rx/9));for(let j=0;j<steps;j++){let x=cx-rx+rx*2*(j+.5)/steps;svg.push('<path d="M'+(x-1).toFixed(1)+' '+cy.toFixed(1)+'l1.5 '+Math.max(1,ry*.72).toFixed(1)+' 1.5 -'+Math.max(1,ry*.72).toFixed(1)+'" fill="none" stroke="#fff8e4" stroke-opacity=".24" stroke-width=".65"/>')}}
   }
-  if(p.mode==='filet'&&p.converted){
+  if(p.mode==='color'&&p.converted){
+   const rows=data.groups[0].rows,w=rows[0].ops.length,h=rows.length,u=Math.min(218/w,172/h)
+   const paths=p.palette.map(()=>'')
+   p.source.split('\n').forEach((line,y)=>{
+    for(const run of line.matchAll(/(.)\1*/g)){
+     paths[run[0].charCodeAt(0)-65]+='M'+run.index+' '+y+'h'+run[0].length+'v1H'+run.index+'Z'
+    }
+   })
+   svg.push('<g shape-rendering="crispEdges" transform="translate('+(160-w*u/2)+' '+(224-h*u)+') scale('+u+')">')
+   paths.forEach((d,i)=>{if(d)svg.push('<path fill="'+safeColor(p.palette[i])+'" d="'+d+'"/>')})
+   svg.push('</g>')
+  }else if(p.mode==='filet'&&p.converted){
    const rows=data.groups[0].rows.slice().reverse(),n=rows.length,m=rows[0].ops.length,u=Math.min(218/m,172/n),w=u*m,h=u*n,x=160-w/2,y=224-h
    svg.push('<g transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')"><rect width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="2" fill="#be9f79"/>')
    svg.push('<g transform="scale('+u.toFixed(4)+')"><rect width="'+m+'" height="'+n+'" fill="#8c7357"/>')

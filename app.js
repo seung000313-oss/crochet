@@ -6,6 +6,7 @@ function btn(id,title,cls=''){return '<button class="btn '+cls+'" id="'+id+'">'+
 function number(id,title,v,min=1,max=100,step=1){return '<label>'+title+'<input required type="number" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>'}
 function field(id,title,v){return '<label>'+title+'<input required maxlength="48" id="'+id+'" value="'+escapeHtml(v)+'"></label>'}
 function show(title,html,back=null,compact=false){
+ room.onpaste=view.onpaste=null
  window.onbeforeprint=window.onafterprint=null
  $('#roomtitle').textContent=title;room.classList.toggle('compact',compact)
  $('#back').hidden=!back;$('#back').onclick=back
@@ -435,7 +436,7 @@ function help(){
  show('이용 안내',`<h2>도안 공방 이용하기</h2>
  <h3>기존 도안과 방안뜨기</h3><p>공방 위쪽에서 기존 도안 변환 또는 방안뜨기를 누르세요. 사진·PDF에서 글자나 격자를 읽거나 원문을 붙여 넣으면 됩니다. 방안뜨기는 위 2줄, 아래·양옆 각 1줄을 더합니다.</p>
  <h3>1. 실 가게에서 게이지 맞추기</h3><p>사용할 실로 시험뜨기를 한 다음 코와 단 수를 재세요. 생략하면 예시의 25코 × 22단으로 시작합니다.</p>
- <h3>2. 도안 공방에 완성품 사진 넣기</h3><p>밝기가 고른 단색 배경에 세워 정면을 촬영하세요. 세로 축을 중심으로 돌아가는 모양이 잘 맞습니다. 종이 도안이나 여러 작품이 함께 찍힌 사진은 피하세요.</p>
+ <h3>2. 도안 공방에서 사진 고르기</h3><p>뜨개 작품은 완성품 사진으로, 일반 사진과 그림은 사물 사진으로 시작하세요. 필요한 부분만 드래그하면 배색과 방안뜨기 무늬를 미리 볼 수 있어요. 입체로 만들 때는 단색 배경에 물체 하나가 정면으로 보이는 사진이 좋아요.</p>
  <h3>3. 부위와 크기 조정하기</h3><p>먼저 전체 높이를 입력하세요. 몸통, 머리, 귀 등을 추가한 뒤 각 부위를 위아래로 곧게 감싸도록 드래그하세요. 팔처럼 겹친 부분은 원통을 골라 실제 치수를 입력하고 한 쌍은 수량을 2로 바꾸세요.</p>
  <h3>4. 코 수와 모양 확인하기</h3><p>각 단의 코 수 계산과 실제 모양은 다를 수 있어요. 작은 부위부터 떠 보고 치수를 조정하세요. 첫 단을 체크하면 도안과 진도가 자동 저장됩니다. 90%부터 이 기기에서 전시용 조형물을 준비하고 모든 단을 마치면 전시실에 올립니다.</p>
  <div class="actions"><a href="guide.txt" download class="btn">추천 지시문 받기</a>${btn('go','도안 공방으로','primary')}</div>`,null,true)

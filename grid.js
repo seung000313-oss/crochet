@@ -32,6 +32,14 @@ const stitchGrid=(()=>{
    if(ops.length<n)art+='<rect x="40" y="'+(y-24)+'" width="'+(n-ops.length)*24+'" height="24" fill="#e9edf4"/>'
    if(warning&&ops.length)art+='<rect x="'+(xEnd-24*ops.length)+'" y="'+(y-24)+'" width="'+(ops.length*24)+'" height="24" fill="#fff2cd"/>'
    ops.forEach((op,k)=>{
+    if(r.palette){
+     const color=r.palette[op.charCodeAt(0)-65],rgb=parseInt(color.slice(1),16)
+     const dark=(rgb>>16)*.299+((rgb>>8)&255)*.587+(rgb&255)*.114<138
+     const x=xEnd-24*(k+1)
+     art+='<rect x="'+x+'" y="'+(y-24)+'" width="24" height="24" fill="'+color+'"/>'
+     art+='<text x="'+(x+12)+'" y="'+(y-11)+'" style="font: bold 13px Arial;fill:'+(dark?'#fff':'#162448')+';fill-opacity:.77">'+op+'</text>'
+     return
+    }
     if(op==='B'||op==='O'){
      if(op==='B')art+='<rect x="'+(xEnd-24*(k+1)+3)+'" y="'+(y-21)+'" width="18" height="18" fill="#1e2845"/>'
      return
@@ -47,7 +55,7 @@ const stitchGrid=(()=>{
   if(!cols)return '<p class="warn">읽을 수 있는 기호가 없습니다. 원문을 보고 뜨는 순서를 적어 주세요.</p>'
   let html=''
   // Count the motif before adding its one-sided and two-sided filet borders.
-  const filet=rows[0].ops.some(op=>op==='B'||op==='O')
+  const filet=!rows[0].palette&&rows[0].ops.some(op=>op==='B'||op==='O')
   const h=filet&&rows.length<=123?123:120,w=filet&&cols<=62?62:60
   for(let i=0;i<rows.length;i+=h){
    let slice=rows.slice(i,i+h),max=Math.max(...slice.map(r=>r.ops.length))
