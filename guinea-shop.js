@@ -1,19 +1,20 @@
 'use strict'
 // Completion rewards are local, non-monetary, and selected by the player.
 window.GuineaShop=(()=>{
- const starter={id:'starter',name:'기니휘기',coat:'#c1845d',patch:'#f0d6ae',ear:'#b47b70',nose:'#80535d',pattern:'tricolor'}
+ const starter={id:'starter',name:'기니휘기',coat:'#fff',patch:'#fff'}
+ // Keep inventory IDs from the first shop so existing unlocks carry over.
  const pets=[
- ['cream','크림 숏헤어','#ead8b5','#fff0d6','#d39b91','#a36c70','solid'],
- ['choco','초코 셀프','#79513d','#a87553','#876056','#59403c','solid'],
- ['dutch','더치','#b47d45','#f8eed8','#c49085','#83585b','band'],
- ['teddy','테디','#a68e71','#d8c09b','#ad8984','#694d49','fuzzy'],
- ['abyss','아비시니안','#925b3d','#e2b78c','#ad7967','#71463f','rosette'],
- ['peruvian','페루비안','#d3b278','#836443','#bf9182','#8f625d','long'],
- ['silkie','실키','#c5ab99','#f5e5cf','#c28e8e','#98706d','flow'],
- ['dalmatian','달마시안','#f0e5d8','#574b42','#cea39b','#885d60','spots'],
- ['himalaya','히말라얀','#e9d8c4','#78584b','#8a6863','#5b4848','points'],
- ['silver','실버 아구티','#9c9b95','#646765','#97877e','#74646a','agouti']
- ].map(([id,name,coat,patch,ear,nose,pattern])=>({id,name,coat,patch,ear,nose,pattern}))
+  ['cream','버터 푸딩','#fff3bd','#e5a055'],
+  ['choco','초코칩','#e4bda3','#734235'],
+  ['dutch','딸기 크림','#fff6eb','#ee818d'],
+  ['teddy','곰돌이 밤빵','#eeb883','#ad693e'],
+  ['abyss','새싹 말차','#dfefb7','#669650'],
+  ['peruvian','귤 한 알','#ffd282','#f38739'],
+  ['silkie','구름 소다','#d2ecff','#76add9'],
+  ['dalmatian','우유 얼룩','#fffefa','#494451'],
+  ['himalaya','복숭아 찹쌀떡','#ffdfdf','#ec96a9'],
+  ['silver','한밤의 별','#b7b4e6','#60589a']
+ ].map(([id,name,coat,patch])=>({id,name,coat,patch}))
  const garments=[
  ['vest','조끼',['세이지 니트 조끼','#799a7d','#f1dcb7'],['딸기 우유 조끼','#d78590','#f6d9d4'],['블루베리 조끼','#667eac','#e3e7f2']],
  ['scarf','목도리',['버터 옐로 목도리','#dcbb63','#a77542'],['민트 체크 목도리','#81aa9c','#e5ddd0'],['코코아 목도리','#94694e','#ebc9a3']],
@@ -54,43 +55,154 @@ window.GuineaShop=(()=>{
   if(!write(KEY,s))return false
   change();return true
  }
- function sprite(p=starter,o=null){
-  const {coat:c,patch:h,ear:e,nose:n,pattern:k}=p
-  const svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 86" width="200" height="172">','<ellipse cx="51" cy="78" rx="39" ry="5" fill="#4f3d3021"/>','<g stroke="#5d493b" stroke-width="2.4" stroke-linejoin="round">','<path d="M22 66v9h11l4-10M64 65l-1 10h12l2-10" fill="'+h+'"/>','<path d="M13 54Q8 32 26 26Q43 18 60 31Q75 33 79 52Q81 70 60 72L29 72Q15 70 13 54Z" fill="'+c+'"/>']
-  if(k==='tricolor'||k==='band')svg.push('<path d="M21 28Q39 18 52 31L48 70L29 71Q17 68 14 56Z" fill="'+h+'" stroke="none"/>')
-  if(k==='spots')for(const [x,y,r] of [[26,36,5],[40,45,6],[31,59,4],[51,64,6],[20,52,3]])svg.push('<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+h+'" stroke="none"/>')
-  if(k==='fuzzy'||k==='rosette'||k==='agouti')for(const [x,y] of [[19,44],[29,34],[37,53],[49,37],[55,60],[26,62]])svg.push('<path d="M'+x+' '+y+'l5-4 4 4-3 5" fill="none" stroke="'+h+'" stroke-width="'+(k==='agouti'?1.5:3)+'" stroke-linecap="round"/>')
-  if(k==='long'||k==='flow')svg.push('<path d="M14 42Q14 23 25 26L31 70 17 76 9 70 13 62 8 55Z" fill="'+h+'"/><path d="M28 26Q39 20 44 28L45 72 34 77 24 73Z" fill="'+c+'"/><path d="M24 35L21 65M35 33L35 69" stroke="'+h+'" opacity=".6"/>')
-  const bodyOutfit=o&&['vest','cape','cardigan','overalls'].includes(o.style)
-  if(bodyOutfit){const {color,accent,style}=o;svg.push('<path d="M19 40Q37 30 65 39L66 63Q53 71 24 67L18 58Z" fill="'+color+'"/><path d="M23 62Q44 67 62 61" stroke="'+accent+'" fill="none" stroke-width="3"/>')
-   if(style==='vest'||style==='cardigan')svg.push('<path d="M45 39v24" stroke="'+accent+'" fill="none"/><circle cx="47" cy="47" r="1.7" fill="'+accent+'"/><circle cx="47" cy="55" r="1.7" fill="'+accent+'"/>')
-   if(style==='overalls')svg.push('<path d="M29 38L37 51 48 51 58 38M31 52H55V64H31Z" stroke="'+accent+'" fill="none"/>')
-   if(style==='cape')svg.push('<path d="M26 41l-4 19m8-14-2 17" stroke="'+accent+'" fill="none"/>')
+ function character(p=starter,o=null){
+  const {coat,patch,id}=p,ink='#231e22'
+  const path=(d,fill='none',stroke=ink,width=1.7)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
+  const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>'
+  const detail=(d,fill=patch)=>path(d,fill,'none')
+  const star=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+detail('M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z','#fff7b9')+'</g>'
+  const body='M33 71 Q24 62 27 49 C18 45 21 24 35 24 C31 14 50 9 51 20 C58 13 73 18 69 29 C81 30 80 49 72 54 Q76 66 69 75 Q51 78 33 76Z'
+  const spots={
+   cream:detail('M23 30Q25 24 35 24C31 14 50 9 51 20C58 13 73 18 69 29Q62 35 54 29Q49 25 44 32Q38 37 35 30Q31 27 23 30'),
+   choco:[[30,32],[41,21],[60,25],[69,50],[36,67],[64,70]].map(([x,y])=>dot(x,y,3.4,patch)).join(''),
+   dutch:detail('M25 31Q27 25 35 24C31 14 50 9 51 20C58 13 73 18 69 29L63 32 56 27 48 31 41 28 36 33Z')+dot(33,43,5,patch)+dot(68,44,5,patch),
+   teddy:dot(41,21,4,patch)+dot(61,24,4,patch)+'<ellipse cx="50" cy="53" rx="14" ry="10" fill="#ffeaca"/>',
+   abyss:detail('M49 21Q34 20 35 8Q48 7 49 21M50 21Q49 4 66 6Q64 19 50 21')+path('M49 25Q48 18 42 14M49 21L58 12','none','#426638',1.3),
+   peruvian:detail('M35 24C31 14 50 9 51 20C58 13 73 18 69 29Q52 24 35 24')+path('M51 20Q53 9 66 11Q62 20 51 20Z','#89b25c')+dot(33,39,1.5,patch)+dot(30,42,1.4,patch)+dot(33,44,1.5,patch),
+   silkie:detail('M27 47Q26 36 33 40Q38 32 40 45Q47 45 46 50L28 51Z','#fff')+star(65,28,.85)+star(31,35,.6),
+   dalmatian:detail('M26 30Q27 25 35 24C31 14 50 9 51 20Q48 30 39 28Q36 38 27 36Z')+dot(69,48,5,patch)+dot(36,67,6,patch),
+   himalaya:dot(32,44,5,patch)+dot(68,43,5,patch)+path('M44 20Q36 13 42 10Q46 8 49 13Q54 6 58 11Q61 16 50 22Z',patch,'#ac596d',1.2),
+   silver:detail('M22 38Q22 25 35 24C31 14 50 9 51 20C58 13 73 18 69 29Q57 25 50 29Q30 29 22 38')+star(43,22,.85)+star(63,25,.5)+star(33,48,.8)+star(65,56,.7)
   }
-  svg.push('<path d="M56 27Q69 10 85 26Q96 33 94 48Q89 65 75 66Q58 65 55 51 51 38 56 27Z" fill="'+(k==='band'||k==='points'?h:c)+'"/>','<circle cx="60" cy="22" r="8" fill="'+e+'"/><circle cx="60" cy="22" r="4" fill="#e8b5ad" stroke="none"/>','<circle cx="83" cy="20" r="6" fill="'+e+'"/><ellipse cx="84" cy="48" rx="9" ry="9" fill="'+(k==='points'?h:'#f8e0c3')+'" stroke="none"/>','<ellipse cx="77" cy="34" rx="3.1" ry="4.6" fill="#362e2c" stroke="none"/><circle cx="78" cy="32" r="1.15" fill="#fff" stroke="none"/>','<path d="M91 44l6 3-6 4-3-4Z" fill="'+n+'" stroke="none"/><path d="M90 52l-3 3-3-1" stroke="'+n+'" fill="none"/>')
-  if(o&&!bodyOutfit){const {color,accent,style}=o
-   if(style==='scarf')svg.push('<path d="M54 51l17 5-8 7-12-3Z" fill="'+color+'"/><path d="M64 57L58 77l-7-4 5-15" fill="'+color+'"/><path d="M52 71l8 3" stroke="'+accent+'"/>')
-   if(style==='bib')svg.push('<path d="M63 58l18 1-4 12H65Z" fill="'+color+'"/><path d="M65 61l4 6 5-6" stroke="'+accent+'" fill="none"/>')
-   if(style==='hood'||style==='bonnet')svg.push('<path d="M54 39Q49 20 63 13Q85 3 94 25L93 33Q78 19 65 28L59 41Z" fill="'+color+'"/><path d="M55 34Q66 23 94 31" stroke="'+accent+'" fill="none" stroke-width="3"/>',style==='hood'?'<circle cx="59" cy="13" r="5" fill="'+color+'"/><circle cx="82" cy="10" r="5" fill="'+color+'"/>':'<path d="M60 38l5 15" stroke="'+accent+'"/>')
-   if(style==='sailor')svg.push('<path d="M54 50l12 7-8 10-9-13 2-4 13 10 11-4-6 12-7-1" fill="'+color+'"/><path d="M52 53l6 10m8 2 6-6" stroke="'+accent+'" fill="none"/>')
-   if(style==='bow')svg.push('<path d="M66 20l-8-8-3 10 11 2 8-7 4 10-10-3Z" fill="'+color+'"/><circle cx="66" cy="22" r="3" fill="'+accent+'"/>')
+  const {color:c,accent:a,style:k}=o||{}
+  const trim=d=>path(d,'none',a,2)
+  const clothes={
+   vest:path('M28 57L37 55 50 65 61 56 72 58 71 76Q51 79 31 77Z',c)+trim('M34 58L50 70 64 58M33 74Q50 76 69 73'),
+   scarf:path('M59 63L79 69 75 81 53 66Z',c)+trim('M73 69L70 77M66 67L63 73')+path('M26 55Q45 64 72 55L73 65Q50 73 27 65Z',c)+trim('M30 61Q52 67 69 60'),
+   bib:path('M31 55Q49 65 68 55Q66 77 50 77Q34 77 31 55Z',c)+detail('M50 73Q37 64 47 64L50 67Q59 60 56 68Z',a),
+   cape:path('M29 55Q53 62 72 55L84 76Q67 83 51 66Q37 83 17 75Z',c)+trim('M23 74Q36 77 50 63Q65 77 78 74')+dot(50,62,3,a),
+   hood:path('M23 48C12 35 19 8 40 9Q53 5 68 11Q88 17 78 48L73 51Q77 26 51 28Q25 24 27 51Z',c)+path('M23 17C14 6 30 1 34 12M65 10C72 0 86 9 77 19',c)+trim('M23 40Q28 20 51 24Q76 22 78 41'),
+   bonnet:path('M24 49Q13 44 21 35Q12 26 25 22Q23 10 35 13Q41 3 49 10Q58 1 65 12Q79 9 76 21Q88 24 80 34Q88 42 76 48Q76 25 50 25Q26 23 24 49Z',c)+trim('M23 40Q22 20 49 21Q78 20 78 41')+path('M25 46Q27 62 43 62M76 45Q70 64 52 62','none',c,3),
+   sailor:path('M28 54L49 63 72 55 66 68 52 66 57 77 47 73 45 65 33 68Z',c)+trim('M32 58L35 64 46 63M55 63L65 64 68 58')+dot(50,64,3,a),
+   cardigan:path('M28 56L37 54 49 64 61 55 72 58 73 76Q54 81 28 76Z',c)+trim('M36 57L49 66 61 58M49 66V77M33 72H41M58 72H66')+dot(53,68,1.6,a)+dot(53,74,1.6,a),
+   overalls:path('M31 55H37L42 64H58L63 55H69L66 66H72V76Q54 79 29 76V66H35Z',c)+dot(39,65,2,a)+dot(61,65,2,a)+trim('M44 68H56V73L50 75 44 73Z'),
+   bow:path('M62 24Q45 8 49 28L62 27Q75 39 76 17Z',c)+dot(62,25,3.8,a)
   }
-  svg.push('</g></svg>');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.join(''))
+  const group=(name,art)=>'<g class="g-'+name+'">'+art+'</g>'
+  const arms=group('left',path('M30 51Q22 52 14 49Q10 32 6 33Q4 35 10 54Q15 57 31 57',coat))+
+   group('right',path('M69 52Q85 47 90 52Q92 60 87 68Q85 69 85 56Q82 55 69 59',coat))
+  const legs=group('footL',path('M37 74Q28 69 26 74Q26 85 31 88L33 78L39 78',coat))+
+   group('footR',path('M60 74Q64 91 69 91Q72 88 70 72',coat))
+  const eyes=group('eyes',path('M36 36Q40 26 45 34M54 35Q59 27 63 36','none',ink,2.15))
+  const mouth=group('mouth',path('M39 46Q46 57 55 47M45 51Q49 56 54 53Q52 62 48 55','none',ink,1.8))
+  const face=eyes+mouth+group('shout',path('M35 34L44 37 36 40M62 34L54 37 62 40','none',ink,2.4)+path('M41 51Q47 41 56 50Q56 59 48 58Q42 58 41 51Z','#48252e')+detail('M44 55Q48 50 54 54Q51 59 44 55','#f39691'))
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><style>.g-shout{display:none}</style><ellipse cx="50" cy="91" rx="30" ry="4" fill="#432e372a"/>'+group('body',legs+path(body,coat)+(spots[id]||'')+arms+face+(clothes[k]||''))+'</svg>'
  }
- let tab='pet'
- function open(selected=tab){
-  tab=selected;const s=sync(),g=grants(s),pet=currentPet(),outfit=currentOutfit(),isPet=tab==='pet',
-  list=isPet?pets:clothes,owned=isPet?s.pets:s.clothes,active=isPet?s.pet:s.outfit,credits=isPet?g.pet:g.outfit
-  show('기니 상점',`<div class="guinea-shop-hero"><div><p class="subtle">나의 친구</p><h2>${escapeHtml(pet.name)}</h2><p>${escapeHtml(outfit?.name||'기본 모습')}</p><div class="guinea-count">완성 작품 ${s.completed.length}점</div></div><img src="${sprite(pet,outfit)}" alt="${escapeHtml(pet.name)}의 현재 옷"></div>
-  <div class="guinea-vouchers"><div><span>기니 선택권</span><strong>${g.pet}장</strong></div><div><span>옷 선택권</span><strong>${g.outfit}장</strong></div></div>
-  <p class="subtle">작품 한 점을 완성할 때마다 기니 1종과 옷 3벌을 고를 수 있어요. 이미 얻은 것은 자유롭게 골라 입힐 수 있습니다.</p>
-  <div class="guinea-tabs" role="group" aria-label="수집품 종류"><button id="guineaPets" aria-pressed="${isPet}">기니 ${s.pets.length}/10</button><button id="guineaClothes" aria-pressed="${!isPet}">옷 ${s.clothes.length}/30</button></div>
-  <button class="btn guinea-default" id="guineaReset">${isPet?'기본 기니휘기':'옷 벗기기'}</button>
-  <div class="guinea-catalog">${list.map(o=>{const own=owned.includes(o.id),chosen=o.id===active;return `<button data-item="${o.id}" class="guinea-product ${chosen?'equipped':''}" ${!own&&!credits?'disabled':''}><img loading="lazy" src="${isPet?sprite(o,null):sprite(pet,o)}" alt=""><strong>${escapeHtml(o.name)}</strong><small>${chosen?'착용 중':own?'보유 · 선택':credits?'선택권 1장':'잠김'}</small></button>`}).join('')}</div>`,null,true)
-  $('#guineaPets').onclick=()=>open('pet');$('#guineaClothes').onclick=()=>open('outfit')
-  $('#guineaReset').onclick=()=>{if(equip(tab,isPet?'starter':null))open(tab)}
-  $$('[data-item]').forEach(b=>b.onclick=()=>{if(equip(tab,b.dataset.item))open(tab)})
+ function sprite(p,o){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(character(p,o))}
+ // [speech, rock, hop, arm swing, tempo, horizontal travel, expression]
+ const motions={
+  starter:['내려줘!',18,7,58,1.05,4,'yell'],
+  cream:['푸딩이 흔들려!',7,9,12,.58,0,'squash'],
+  choco:['발이 안 닿아!',5,2,18,1.2,2,'kick'],
+  dutch:['딸기 떨어져!',22,3,32,.65,6,'sway'],
+  teddy:['안아 줘…',4,2,8,.4,0,'hug'],
+  abyss:['싹이 빙글빙글!',9,2,18,.72,1,'spin'],
+  peruvian:['데굴데굴!',15,10,25,.7,7,'roll'],
+  silkie:['둥실둥실~',8,6,22,.42,7,'float'],
+  dalmatian:['여기 봐!',12,5,50,1,3,'wave'],
+  himalaya:['부끄러워…',4,2,8,.76,3,'hide'],
+  silver:['별까지 가자!',8,7,14,.8,4,'jump']
  }
- return {pets,clothes,currentPet,currentOutfit,sprite,equip,open,sync,complete,grants,state}
+ function animate(root,p,o){
+  root.innerHTML=character(p,o)
+  const [speech,rock,hop,swing,speed,travel,pose]=motions[p.id]
+  const [body,left,right,footL,footR,eyes,mouth,shout]=['body','left','right','footL','footR','eyes','mouth','shout'].map(k=>root.querySelector('.g-'+k))
+  const rotate=(el,a,x,y)=>el.setAttribute('transform','rotate('+a+' '+x+' '+y+')')
+  function frame(time,held=false,reduced=false,land=0){
+   const t=time/1000,step=reduced?0:Math.sin(t*12)
+   let dx=0,dy=-Math.abs(step)*2,angle=step*4,sx=1,sy=1-land*.15,l=step*10,r=step*10,kick=step*20
+   let shut=false,yell=false
+   if(!held&&!reduced){
+    const bounce=Math.sin(t*speed*6)
+    if(pose==='squash'){sx=1+bounce*.06;sy=1-bounce*.06}
+    if(pose==='kick')kick=step*43
+    if(pose==='sway')angle=bounce*15
+    if(pose==='hug'){l=-58;r=73;shut=bounce<-.7}
+    if(pose==='spin'){angle=bounce*10;sx=1-.2*Math.abs(bounce)}
+    if(pose==='roll'){angle=13*step;dy-=Math.abs(bounce)*4}
+    if(pose==='float'){dy-=4+4*bounce;r=-20+18*bounce;l=-r}
+    if(pose==='wave')l=38+step*26
+    if(pose==='hide'){shut=bounce<0;angle=10*bounce;l=20;r=-35}
+    if(pose==='jump'){dy-=8*Math.max(0,bounce);r=-50;l=28}
+   }
+   if(held){
+    const phase=reduced ? .8 : t*16*speed,s=Math.sin(phase),c=Math.cos(phase)
+    angle=rock*s;dx=travel*c;dy=-3-hop*Math.abs(s);l=29+swing*c;r=-38+swing*s;kick=s*36
+    yell=['yell','kick','roll','jump'].includes(pose)
+    if(pose==='squash'){sx=1+c*.16;sy=1-c*.18}
+    if(pose==='kick'){kick=66*s;l=52;r=-64}
+    if(pose==='sway'){l=14+26*s;r=-8+26*s}
+    if(pose==='hug'){l=-94+s*6;r=103+c*6;kick=3;shut=true}
+    if(pose==='spin')sx=Math.cos(phase*.68)
+    if(pose==='roll')angle=reduced?20:phase*30
+    if(pose==='float'){l=16+c*30;r=-16-c*30;dy=-4-s*6;kick=12*s;shut=true}
+    if(pose==='wave'){r=10;l=60+32*s;kick=12}
+    if(pose==='hide'){l=115+s*5;r=-122-c*5;shut=true;dy=3}
+    if(pose==='jump'){l=74;r=-82;dy=-11*Math.max(0,s);sy=.89+.2*Math.max(0,s);kick=s*24}
+   }
+   body.setAttribute('transform','translate('+(50+dx)+' '+(53+dy+land*4)+') rotate('+angle+') scale('+sx+' '+sy+') translate(-50 -53)')
+   rotate(left,l,28,54);rotate(right,r,71,55)
+   rotate(footL,kick,34,74);rotate(footR,-kick,66,74)
+   eyes.setAttribute('transform',shut?'translate(0 29) scale(1 .19)':'')
+   eyes.style.display=mouth.style.display=yell?'none':''
+   shout.style.display=yell?'inline':'none'
+  }
+  frame(0)
+  return {speech,frame}
+ }
+ function open(tab='pet',pet=currentPet(),outfit=currentOutfit()){
+  const s=sync(),g=grants(s),isPet=tab==='pet',list=isPet?pets:clothes
+  const owned=isPet?s.pets:s.clothes,active=isPet?s.pet:s.outfit,credits=isPet?g.pet:g.outfit
+  const choice=isPet?pet:outfit,id=choice?.id||null,free=isPet?id==='starter':!id
+  const needs=!free&&!owned.includes(id),wearing=active===id,unit=isPet?'스킨':'옷'
+  const action=wearing?'착용 중':needs?credits?unit+' 선택권 1장 사용':unit+' 선택권이 필요해요':unit+' 적용하기'
+  show('기니 상점',`<div class="guinea-shop-hero">
+  <button id="guineaStage" aria-label="기니휘기 반응 보기"><span class="guinea-speech" hidden></span><span class="guinea-art"></span></button>
+  <div><p class="subtle">미리 입어 보기</p><h2>${pet.name}</h2><p>${outfit?.name||'기본 모습'}</p>
+  <button class="tiny" id="react">잡아 보기</button></div></div>
+  <div class="guinea-vouchers"><div><span>스킨 선택권</span><strong>${g.pet}장</strong></div><div><span>옷 선택권</span><strong>${g.outfit}장</strong></div></div>
+  <p class="subtle">작품 한 점을 완성하면 스킨 1개와 옷 3벌을 고를 수 있어요. 미리 보기는 자유예요.</p>
+  <div class="guinea-tabs" role="group" aria-label="수집품 종류"><button id="guineaPets" aria-pressed="${isPet}">스킨 ${s.pets.length}/${pets.length}</button><button id="guineaClothes" aria-pressed="${!isPet}">옷 ${s.clothes.length}/${clothes.length}</button></div>
+  <div class="guinea-catalog">${[isPet?starter:{name:'옷 벗기기',id:null},...list].map(item=>{
+   const own=owned.includes(item.id)||!item.id||item===starter,chosen=item.id===active
+   return `<button data-item="${item.id||''}" class="guinea-product" aria-pressed="${id===item.id}"><img loading="lazy" src="${isPet?sprite(item,outfit):sprite(pet,item.id?item:null)}" alt=""><strong>${item.name}</strong><small>${chosen?'착용 중':own?'보유':'선택권 1장'}</small></button>`
+  }).join('')}</div>
+  <div class="guinea-apply"><strong>${choice?.name||'옷 벗기기'}</strong><button class="btn primary" id="equipGuinea" ${wearing||needs&&!credits?'disabled':''}>${action}</button></div>`,null,true)
+  const stage=$('#guineaStage'),avatar=animate(stage.querySelector('.guinea-art'),pet,outfit)
+  const bubble=stage.querySelector('.guinea-speech'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  bubble.textContent=avatar.speech
+  let end=0
+  function preview(t){
+   if(!stage.isConnected||!room.open)return
+   const held=t<end
+   bubble.hidden=!held
+   avatar.frame(t,held,reduced)
+   if(held)requestAnimationFrame(preview)
+  }
+  stage.onclick=$('#react').onclick=()=>{
+   const start=performance.now(),playing=end>start;end=start+1750
+   if(!playing)preview(start)
+  }
+  $('#guineaPets').onclick=()=>open('pet',pet,outfit)
+  $('#guineaClothes').onclick=()=>open('outfit',pet,outfit)
+  $$('[data-item]').forEach(button=>button.onclick=()=>{
+   const item=list.find(x=>x.id===button.dataset.item)
+   open(tab,isPet?item||starter:pet,isPet?outfit:item||null)
+  })
+  $('#equipGuinea').onclick=()=>{
+   if(equip(tab,id)){open(tab,pet,outfit);toast(unit+' 변경을 마쳤어요.')}
+  }
+ }
+ return {pets,clothes,currentPet,currentOutfit,sprite,animate,equip,open,sync,complete,grants,state}
 })()
 function guineaShop(){if(typeof GUINEA_SHOP_OPEN!=='undefined'&&GUINEA_SHOP_OPEN)GuineaShop.open()}

@@ -48,7 +48,7 @@ function saveProject(project,item){
 }
 const defaults={stitches:25,rows:22,yarn:'',hook:''}
 let draft=null,pic=null,sel=0
-const GUINEA_SHOP_OPEN=false
+const GUINEA_SHOP_OPEN=true
 const openPlace=[studio,gauge,checker,library,archive,exhibition,guineaShop]
 places.forEach(([name,desc,x,y,color],i)=>{
  let a=document.createElement('button'),b=document.createElement('button')
@@ -81,7 +81,7 @@ function studio(){
  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('active');loadFile(e.dataTransfer.files[0])}
  if(draft)$('#resume').onclick=edit
 }
-async function loadFile(file){
+async function loadFile(file,fromObject=false){
  const error=$('#error')
  if(!file)return
  if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>25*1024**2){error.textContent='25MB 이하의 JPG, PNG, WebP, AVIF 사진을 골라 주세요.';return}
@@ -94,7 +94,7 @@ async function loadFile(file){
   if(Math.min(w,h)<16){img.close();throw Error()}
   let ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,w,h);img.close()
   const data=ctx.getImageData(0,0,w,h)
-  pic={canvas,data};draft={...read('gauge',defaults),title:file.name.replace(/\.[^.]+$/,'').slice(0,48),height:12,parts:[],threshold:32,done:{}}
+  pic={canvas,data,fromObject};draft={...read('gauge',defaults),title:file.name.replace(/\.[^.]+$/,'').slice(0,48),height:12,parts:[],threshold:32,done:{}}
   analyze();edit()
  }catch{error.textContent='읽을 수 없는 사진입니다. 다른 사진을 선택해 주세요.'}
 }
@@ -187,7 +187,7 @@ function edit(){
  ${a.parts.length>1?'<button class="tiny danger" type="button" id="remove">현재 부위 삭제</button>':''}
  </section></div>
  <div class="warn">사진의 앞면만 보고 추정한 치수입니다. 겹친 팔다리와 귀는 각각 범위를 지정하고 수량을 맞춰 주세요.</div>
- <div class="actions sticky"><button type="button" class="btn" id="replace">다른 사진</button><button class="btn primary">입체 도안 만들기 →</button></div></form>`,studio)
+ <div class="actions sticky"><button type="button" class="btn" id="replace">다른 사진</button><button class="btn primary">입체 도안 만들기 →</button></div></form>`,pic?.fromObject?objectStudio:studio)
  if(pic)bindPhoto()
  const update=()=>{
   if(!$('#editor').checkValidity())return false
@@ -215,7 +215,7 @@ function edit(){
  $('#partPreset').onchange=e=>{let name=e.target.value;if(name==='custom')return $('#partDetails').open=true;$('#name').value=name;$('#qty').value=['귀','팔','다리'].includes(name)?2:1;$('#open').value=['귀','팔','다리','꼬리'].includes(name)?'1':'0';if(['팔','다리','꼬리'].includes(name))$('#shape').value='tube';update()}
  $('#editor').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true)
  $('#editor').onsubmit=e=>{e.preventDefault();if(update())result(a,edit)}
- $('#replace').onclick=studio
+ $('#replace').onclick=pic?.fromObject?objectStudio:studio
  $$('[data-index]').forEach(b=>b.onclick=()=>{if($('#editor').reportValidity()&&update()){sel=+b.dataset.index;edit()}})
  $('#add').onclick=()=>{
   if(!$('#editor').reportValidity()||!update())return

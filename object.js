@@ -25,7 +25,7 @@ const photoMotif=(()=>{
   while(colors.length<Math.min(count,samples.length)){
    let best=-1,next
    for(const {p,n} of samples){
-    const score=colors.length?n**.32*distance(p,colors[nearest(p,colors)]):n
+    const score=colors.length?n**(count<4 ? .5 : .32)*distance(p,colors[nearest(p,colors)]):n
     if(score>best){best=score;next=p}
    }
    colors.push(next)
@@ -214,7 +214,7 @@ function objectStudio(){
    const canvas=patternReader.crop(page)
    canvas.toBlob(blob=>{
     if(!blob||!drop.isConnected||!room.open)return
-    studio();loadFile(new File([blob],title+'.png',{type:'image/png'}))
+    studio();loadFile(new File([blob],title+'.png',{type:'image/png'}),true)
    })
    return
   }

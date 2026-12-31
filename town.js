@@ -6,7 +6,7 @@ const places=[
  ['기호 도서관','한글·영문·일본어 뜨개 기호를 찾아봐요.',102,306,'#d7efd9'],
  ['도안 보관소','저장한 도안을 다시 열고 이어서 떠요.',273,306,'#e9defb'],
  ['뜨개 전시실','완성한 작품을 한곳에서 둘러봐요.',441,306,'#f7d5be'],
- ['기니 상점','coming soon!',53,174,'#e8dcad']
+ ['기니 상점','기니휘기에게 스킨과 뜨개옷을 입혀요.',53,174,'#e8dcad']
 ]
 function drawTown(){
  const ink='#44323a', cream='#fff1d6', shade='#6b4843', green='#647c58'
@@ -91,7 +91,19 @@ function drawTown(){
  for(let x of [185,357]){r(x-9,239,17,4,'#72564a');r(x-8,240,15,2,'#b28a61');r(x-7,243,2,5,'#6b5142');r(x+5,243,2,5,'#6b5142')}
  // Small guinea pig outfitter kiosk, separated from the main walking lane.
  box(11,186,80,35,'#d4ab79');box(16,191,70,26,'#f7e7c9');
- for(let j=0;j<4;j++){let x=24+j*15;oval(x,203,5,5,['#d3a77c','#d9cbb9','#b88e65','#8e6956'][j]);oval(x+3,200,3,3,'#f4dfbd');r(x+4,199,1,1,ink)}
+ function guineaIcon(x,y,color){
+  for(const side of [-1,1]){
+   const top=y-5+side
+   oval(x+side*3,top,4,4,ink);oval(x+side*3,top,3,3,color)
+   r(x+side*4-1,y+5,3,5,ink);r(x+side*4,y+6,1,3,color)
+   ln(x+side*5,y+1,x+side*10,y+1,ink,2)
+   ln(x+side*10,y+1,x+side*11,y+side*4,ink,2)
+  }
+  oval(x,y,7,7,ink);oval(x,y,6,6,color);r(x-5,y-5,10,3,color)
+  for(const a of [-3,2]){r(x+a,y-3,2,1,ink);r(x+a-1,y-2,1,1,ink)}
+  ln(x-2,y,x,y+2,ink);ln(x,y+2,x+2,y,ink);r(x,y+3,1,1,ink)
+ }
+ guineaIcon(27,205,'#fff');guineaIcon(51,205,'#ffe8a4');guineaIcon(75,205,'#ffc9d1')
  r(12,184,78,4,'#6f5840');poly([[10,184],[92,184],[96,191],[6,191]],'#789875');for(let i=0;i<7;i++)r(10+i*12,187,5,4,cream);r(6,191,90,2,ink)
  r(8,219,86,3,'#826849')
  // Local block number tiles, warm pavement inset stripes.
@@ -102,7 +114,7 @@ function drawTown(){
   if(id===2){box(x-8,y-7,16,14,'#eab865');for(let j=0;j<5;j++)r(x-6+j*3,y-5,1,5-j%2*2,ink);r(x-4,y+3,8,1,ink)}
   if(id===3){for(let j=-1;j<=1;j++){box(x+5*j-2,y-6,5,13,['#b68a74','#f6ebcc','#819e86'][j+1]);r(x+5*j-1,y+3,2,1,ink)}}
   if(id===4){box(x-9,y-6,18,12,'#bf9cbd');r(x-8,y-9,16,3,'#ece0c9');r(x-3,y+1,6,2,ink)}
-  if(id===6){oval(x,y,9,7,ink);oval(x,y,8,6,'#d8b087');oval(x+4,y-2,4,4,'#f0ddbb');r(x+5,y-4,1,2,ink);r(x+8,y,1,1,'#97645e')}
+  if(id===6)guineaIcon(x-1,y,'#fff')
   if(id===5){box(x-9,y+4,18,6,'#b08a5c');oval(x,y-1,6,6,'#d18b6f');oval(x-2,y-5,3,3,'#f0c39c');r(x+1,y-2,1,2,ink)}
  }
  for(let i=0;i<places.length;i++){let c=document.querySelector('#icon'+i);if(c){ctx=c.getContext('2d');ctx.clearRect(0,0,24,24);icon(i,12,12)}}
@@ -110,56 +122,38 @@ function drawTown(){
  startGuineaStreet()
 }
 
-// A small original guinea-pig NPC. Dragging captures only this button; all room and page
+// Draggable village companion. Dragging captures only this button; all room and page
 // controls remain ordinary touch targets. Position and path are in map-native pixels.
 function startGuineaStreet(){
  const island=document.querySelector('#island');if(!island||island.querySelector('#guinea-npc'))return
  const npc=document.createElement('button');npc.type='button';npc.id='guinea-npc';npc.className='guinea-npc'
  npc.setAttribute('aria-label','기니휘기: 누르고 끌어서 옮기기. 키보드 Enter로 들기, 방향키로 옮기기, Enter로 놓기, Escape로 취소.')
- npc.innerHTML='<canvas aria-hidden="true" width="44" height="42"></canvas>'
+ npc.innerHTML='<span class="guinea-speech" hidden></span><span class="guinea-art"></span>'
  island.append(npc)
  const status=document.createElement('span');status.className='guinea-sr';status.setAttribute('role','status');island.append(status)
- const canvas=npc.querySelector('canvas'),c=canvas.getContext('2d')
+ const art=npc.querySelector('.guinea-art'),bubble=npc.querySelector('.guinea-speech')
  let x=273,y=213,vx=1,target=405,ty=210,held=false,pointer=null,origin=null,last=0,elapsed=0,touchDx=0,touchDy=0
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- let pet=window.GuineaShop?.currentPet?.()||{},outfit=window.GuineaShop?.currentOutfit?.()||null
+ const costume=()=>GuineaShop.animate(art,GuineaShop.currentPet(),GuineaShop.currentOutfit())
+ let avatar=costume(),grabbedAt=0,landedAt=-1000
  function draw(){
-  const fur=pet.coat||'#b9774e',patch=pet.patch||'#e4b47e',face=pet.face||((pet.pattern==='band'||pet.pattern==='points'||pet.pattern==='tricolor')?pet.patch:pet.coat)||'#f3d9b4',ear=pet.ear||'#b47967',nose=pet.nose||'#7b4c50'
-  c.clearRect(0,0,44,42)
-  function r(a,b,w,h,co){c.fillStyle=co;c.fillRect(a,b,w,h)}
-  function oval(a,b,w,h,co){for(let i=-h;i<=h;i++){const m=Math.floor(w*Math.sqrt(1-(i/(h+.35))**2));r(a-m,b+i,2*m+1,1,co)}}
-  oval(23,36,15,3,held?'rgba(76,55,48,.18)':'rgba(76,55,48,.35)')
-  c.save();c.translate(vx<0?44:0,held?-6:0);c.scale(vx<0?-1:1,1)
-  if(!held&&!reduce.matches)c.translate(0,Math.floor(elapsed/180)%2===0?0:1)
-  const step=!held&&!reduce.matches?Math.floor(elapsed/160)%2:0
-  r(10,31-step,5,4,'#684636');r(29,30+step,5,4,'#684636')
-  oval(19,23,15,11,'#563c35');oval(19,22,14,10,fur)
-  const pattern=pet.pattern||'tricolor'
-  if(['tricolor','band'].includes(pattern))oval(12,20,7,7,patch)
-  if(pattern==='spots')for(const [i,j,k] of [[9,18,2],[16,24,3],[23,29,2],[18,15,2],[10,27,2]])oval(i,j,k,k-1,patch)
-  if(['fuzzy','rosette','agouti'].includes(pattern))for(const [i,j] of [[9,18],[16,24],[23,28],[18,15],[10,27]]){r(i,j,3,1,patch);r(i+1,j-2,1,3,patch);if(pattern!=='agouti')r(i+2,j+1,1,2,patch)}
-  if(['long','flow'].includes(pattern)){for(let i=0;i<4;i++){r(6+i*4,20,4,14-(i%2)*2,i%2?fur:patch);r(7+i*4,22,1,9,patch)}}
-  if(pattern==='points'){r(10,29,5,4,patch);r(29,29,5,4,patch)}
-  if(outfit&&['vest','cape','cardigan','overalls'].includes(outfit.style)){oval(17,24,11,7,outfit.color);r(8,28,18,2,outfit.accent);if(outfit.style==='overalls'){r(13,18,2,8,outfit.accent);r(20,18,2,8,outfit.accent);r(15,23,6,4,outfit.accent)}else if(outfit.style==='cape'){r(7,21,3,7,outfit.accent)}else{r(17,20,1,7,outfit.accent);r(19,23,2,1,outfit.accent)}}
-  oval(27,23,10,10,face)
-  oval(30,17,10,10,'#563c35');oval(30,17,9,9,face)
-  oval(25,9,4,4,'#563c35');oval(25,9,3,3,ear);oval(26,10,1,2,'#efb5a1')
-  oval(34,9,3,3,'#563c35');oval(34,9,2,2,'#d39b89')
-  oval(35,18,5,5,'#f6e5cb');r(32,13,2,4,'#493a31');r(32,13,1,1,'#fffef3');r(38,19,3,2,nose);r(36,21,3,1,nose);r(33,22,4,2,'#e5a79d')
-  if(outfit?.style==='scarf'){r(24,25,7,2,outfit.color);r(26,27,3,4,outfit.accent)}
-  else if(['hood','bonnet'].includes(outfit?.style)){r(23,5,13,5,outfit.color);r(21,9,17,2,outfit.accent);r(23,10,2,7,outfit.color);if(outfit.style==='hood'){r(22,3,4,4,outfit.color);r(34,3,4,4,outfit.color)}}
-  else if(outfit?.style==='bow'){r(23,5,5,5,outfit.color);r(29,5,5,5,outfit.color);r(28,7,2,2,outfit.accent)}
-  else if(outfit?.style==='bib'){r(29,26,7,5,outfit.color);r(31,29,3,1,outfit.accent)}
-  else if(outfit?.style==='sailor'){r(22,25,11,3,outfit.color);r(25,27,5,2,outfit.accent)}
-  c.restore()
+  const now=performance.now(),land=reduce.matches||held?0:Math.max(0,1-(now-landedAt)/240)
+  art.style.transform=vx<0?'scaleX(-1)':''
+  bubble.hidden=!held
+  if(held){
+   if(bubble.textContent!==avatar.speech)bubble.textContent=avatar.speech
+   bubble.style.left=x<104?'110%':x>440?'-10%':'50%'
+   bubble.classList.toggle('below',y<90)
+  }
+  avatar.frame(held?now-grabbedAt:elapsed,held,reduce.matches,land)
  }
  function paint(){npc.style.left=x/544*100+'%';npc.style.top=y/392*100+'%';npc.classList.toggle('held',held);npc.setAttribute('aria-pressed',String(held));draw()}
  function lane(){return document.querySelector('#map')?.dataset.theme==='isometric'?{left:155,right:389,top:200,bottom:218}:{left:103,right:510,top:199,bottom:218}}
  function clip(a,b,lift=false){const m=lane();x=Math.min(lift?519:m.right,Math.max(lift?25:m.left,a));y=Math.min(lift?356:m.bottom,Math.max(lift?40:m.top,b))}
  function opposite(){const m=lane();target=x>272?m.left+Math.random()*30:m.right-Math.random()*30;ty=m.top+Math.random()*(m.bottom-m.top)}
  function map(e){const rect=island.getBoundingClientRect();return {x:(e.clientX-rect.left)*544/rect.width,y:(e.clientY-rect.top)*392/rect.height}}
- function begin(){if(held)return;origin=[x,y];held=true;status.textContent='기니휘기를 들었어요.';paint()}
- function end(cancel=false){if(!held)return;if(cancel&&origin){[x,y]=origin}else clip(x,y);held=false;pointer=null;origin=null;opposite();status.textContent=cancel?'기니휘기를 원래 위치에 내려놓았어요.':'기니휘기가 거리 구경을 다시 시작했어요.';paint()}
+ function begin(){if(held)return;origin=[x,y];held=true;grabbedAt=performance.now();status.textContent='기니휘기를 들었어요. '+avatar.speech;paint()}
+ function end(cancel=false){if(!held)return;if(cancel&&origin){[x,y]=origin}else clip(x,y);held=false;landedAt=performance.now();pointer=null;origin=null;opposite();status.textContent=cancel?'기니휘기를 원래 위치에 내려놓았어요.':'기니휘기가 거리 구경을 다시 시작했어요.';paint()}
  npc.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null)return;e.preventDefault();npc.focus({preventScroll:true});begin();pointer=e.pointerId;const p=map(e);touchDx=x-p.x;touchDy=y-p.y;npc.setPointerCapture(pointer)})
  npc.addEventListener('pointermove',e=>{if(e.pointerId!==pointer||!held)return;const p=map(e);clip(p.x+touchDx,p.y+touchDy,true);paint()})
  npc.addEventListener('pointerup',e=>{if(e.pointerId===pointer){end();if(npc.hasPointerCapture(e.pointerId))npc.releasePointerCapture(e.pointerId)}})
@@ -172,8 +166,8 @@ function startGuineaStreet(){
  npc.addEventListener('blur',()=>{if(held&&pointer===null)end(true)})
  function tick(t){const dt=Math.min(50,last?t-last:0);last=t;if(!held&&!reduce.matches&&!document.hidden){
   elapsed+=dt;const dx=target-x,dy=ty-y,d=Math.hypot(dx,dy);if(d<2){opposite()}else{vx=dx>=0?1:-1;const n=Math.min(d,dt*.022);x+=dx/d*n;y+=dy/d*n}paint()
- }requestAnimationFrame(tick)}
- window.addEventListener('guinea-change',()=>{pet=window.GuineaShop?.currentPet?.()||{};outfit=window.GuineaShop?.currentOutfit?.()||null;paint()})
+ }else if(held&&!reduce.matches&&!document.hidden)draw();requestAnimationFrame(tick)}
+ window.addEventListener('guinea-change',()=>{avatar=costume();paint()})
  window.addEventListener('crochet-theme-change',()=>{if(held)end(true);clip(x,y);opposite();paint()})
  paint();requestAnimationFrame(tick)
 }

@@ -1,5 +1,12 @@
 .guinea-shop-hero{display:flex;align-items:center;justify-content:space-between;background:#f8eedb;border:1px solid #d5c6ab;padding:.8rem;border-radius:12px;gap:8px;margin-bottom:.7rem}
-.guinea-shop-hero img{width:min(45%,160px);height:auto;display:block}
+.guinea-shop-hero{background:#c9dfee;justify-content:space-evenly;border-color:#9db1bd;text-align:center}
+#guineaStage{position:relative;width:min(47%,164px);aspect-ratio:1;display:block;touch-action:manipulation}
+#guineaStage .guinea-speech{bottom:80%;font-size:12px}
+.guinea-shop-hero #react{display:inline-block;min-height:36px;margin-top:6px;padding:6px 10px;background:#fffdf5;border:1px solid #47352c;text-decoration:none}
+.guinea-apply{position:sticky;bottom:-4px;background:#fffaf0;padding:10px 4px;display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:2px solid #47352c;margin-top:8px;font-size:14px}
+.guinea-apply button:disabled{background:#ede6d9;color:#574738;cursor:default;box-shadow:none}
+.guinea-product[aria-pressed=true]{outline:2px solid #446749;outline-offset:-2px;background:#e4f0df}
+.guinea-product:hover{border-color:#466547}
 .guinea-shop-hero h2,.guinea-shop-hero p{margin:.2rem 0}
 .guinea-count{font-size:.8rem;color:#7c6350;margin-top:.4rem}
 .guinea-vouchers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
