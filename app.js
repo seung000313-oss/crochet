@@ -284,10 +284,10 @@ function result(a,back){
   toggle.className='tiny';toggle.textContent='격자 크게 보기'
   toggle.onclick=()=>{
    toggle.textContent=area.classList.toggle('fit')?'격자 크게 보기':'격자 한눈에 보기'
-   alignGrids(area)
+   ChartZoom.fit(area,!area.classList.contains('fit'))
   }
   area.before(toggle)
-  alignGrids(area)
+  ChartZoom.attach(area)
  })
  const totalRows=all.reduce((n,rs,i)=>n+rs.length*a.parts[i].qty,0)
  const keys=all.flatMap((rs,i)=>Array.from({length:a.parts[i].qty},(_,j)=>rs.map(r=>i+'-'+r.i+(j?':'+j:''))).flat());const progress=()=>{const t=Exhibition.status(a,{keys});$('#progress progress').value=t.percent;$('#progress small').textContent='완료 '+t.done+'/'+t.total+'단 · '+t.percent+'%'+(t.percent>=90?' · 전시 준비 대상':'')}

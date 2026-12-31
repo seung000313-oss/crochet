@@ -195,3 +195,20 @@ button:disabled{cursor:wait;opacity:.65}
 .chart-progress-overlay.complete{fill:#70aa78;fill-opacity:.5}
 @media(pointer:coarse){.patternRun{min-height:40px;padding-inline:4px}}
 @media print{#view .readTable:has(.runSequence) td,#view .readTable:has(.runSequence) th,#view .readTable:has(.runSequence) td:first-child label{font-size:10pt}.chart-progress-overlay{display:none}.patternRun[aria-pressed="true"],#view .readTable tr.done{background:transparent;color:inherit}.patternRun{display:inline!important;padding:0;min-height:0}}
+
+/* Diagram-only zoom; the text table and page keep their own scale. */
+@media screen{
+ .chartZoomControls{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 4px}
+ .chartZoomControls button{min-width:44px;min-height:36px;padding:4px 9px;border:1px solid #b29e84;border-radius:4px;background:#f8f0e1;font:700 16px/1.2 Arial,sans-serif;color:#49352f;box-shadow:none}
+ .chartZoomControls [data-z="0"]{min-width:58px;font-size:13px}
+ .chartZoomControls button:disabled{opacity:.45;cursor:default}
+ .gridArea .graphFrame.chartZoomFrame{max-height:none;overflow:auto;overscroll-behavior:auto;touch-action:pan-x pan-y;overflow-anchor:none;scrollbar-width:thin}
+ .gridArea .graphFrame.chartZoomFrame.zoomed{overscroll-behavior:contain}
+ .chartZoomStage{position:relative;overflow:hidden;isolation:isolate}
+ .gridArea .chartZoomStage .graph{position:absolute;left:0;top:0;margin:0;max-width:none;max-height:none;transform-origin:0 0;touch-action:pan-x pan-y}
+}
+@media print{
+ .chartZoomFrame{height:auto!important;max-height:none!important;overflow:visible!important}
+ .chartZoomStage{width:auto!important;height:auto!important;overflow:visible!important}
+ .chartZoomStage .graph{transform:none!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:235mm!important;position:static!important;margin:auto!important}
+}

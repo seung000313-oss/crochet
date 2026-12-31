@@ -302,11 +302,11 @@ function showChart(b,back=null,fit=true){
  ${b.reference?'<div class="note">알파카 참 · 원문을 대조한 요약입니다. 실 교체, 꼬리, 귀·다리 조립과 기호 위치는 종이 도안의 그림을 함께 확인하세요.</div>':''}
  <div class="actions">${btn('fitGrid',fit?'격자 크게 보기':'격자 한눈에 보기')}${btn('chartText','텍스트 받기')}${printControls()}</div>
  ${html}<div class="actions">${btn('top','맨 위로')}${btn('save2','진도 저장','primary')}</div>`,back||(()=>convertStudio(b.mode)))
- alignGrids(view)
+ ChartZoom.attach(view,!fit)
  $('#fitGrid').onclick=e=>{
   const active=$$('.gridArea').map(g=>g.classList.toggle('fit'))[0]
   e.target.textContent=active?'격자 크게 보기':'격자 한눈에 보기'
-  alignGrids(view)
+  ChartZoom.fit(view,!active)
  }
  if(!color)$('#toEdit').onclick=()=>convertStudio(b.mode)
  setupSheetPrinting(()=>b.title,groups)
@@ -402,10 +402,10 @@ function showChart(b,back=null,fit=true){
  if(blocks){
   const graphs=$$('.graph')
   function redraw(i){
-   const svg=graphs[i],top=view.scrollTop,left=svg.parentNode.scrollLeft,dy=svg.parentNode.scrollTop
+   const svg=graphs[i],top=view.scrollTop,zoom=ChartZoom.snapshot(view)
    const fitted=svg.closest('.gridArea').classList.contains('fit'),notes=$('#printNotes').checked
    showChart(b,back,fitted);view.scrollTop=top;$('#printNotes').checked=notes
-   const frame=$$('.graph')[i].parentNode;frame.scrollLeft=left;frame.scrollTop=dy
+   ChartZoom.restore(view,zoom)
   }
   $$('[data-yarn]').forEach(button=>button.onclick=()=>{
    b.brush=+button.dataset.yarn

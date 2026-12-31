@@ -104,3 +104,152 @@ function printControls(full=false){
  return '<label class="noprint printNotes"><input id="printNotes" type="checkbox" '+(full?'checked':'')+'>단별 설명 포함</label>'+btn('chartPrint','인쇄 / PDF')
 }
 
+
+// Per-diagram zoom: one SVG, one compositor transform, no chart rebuild or
+// save writes while moving. Native one-finger scroll is kept for panning.
+const ChartZoom=(()=>{
+ const instances=new WeakMap()
+ const clamp=(x,a,z)=>Math.min(z,Math.max(a,x))
+ function attachFrame(frame,expanded){
+  if(instances.has(frame))return instances.get(frame)
+  const svg=frame.querySelector('.graph')
+  if(!svg)return null
+  const nativeW=svg.viewBox.baseVal.width,nativeH=svg.viewBox.baseVal.height
+  const controls=document.createElement('div')
+  controls.className='chartZoomControls noprint'
+  controls.innerHTML='<button type="button" data-z="-1" aria-label="그림 도안 축소">−</button><button type="button" data-z="0" aria-label="그림 도안 원래 크기">100%</button><button type="button" data-z="1" aria-label="그림 도안 확대">+</button>'
+  frame.before(controls)
+  const stage=document.createElement('div')
+  stage.className='chartZoomStage'
+  frame.append(stage);stage.append(svg);frame.classList.add('chartZoomFrame')
+  let bw=1,bh=1,vw=1,vh=1,scale=1,ox=0,oy=0,maxZoom=8,raf=0,pending=null,pinch=null,blockUntil=0,firstTouch=null,rasterScale=1,settleTimer=0,windowH=0
+  const indicator=controls.querySelector('[data-z="0"]')
+  function point(clientX,clientY){
+   const box=frame.getBoundingClientRect()
+   return {x:clientX-box.left-frame.clientLeft,y:clientY-box.top-frame.clientTop}
+  }
+  function anchor(x,y){
+   return {u:(frame.scrollLeft+x-ox)/scale,v:(frame.scrollTop+y-oy)/scale,x,y}
+  }
+  function measure(){
+   vw=Math.max(1,frame.clientWidth);windowH=window.innerHeight
+   const fit=Math.min(1,vw/nativeW,Math.max(100,window.innerHeight*.72)/nativeH)
+   bw=nativeW*fit;bh=nativeH*fit
+   // A stable viewing window; zoom creates scrollable space, not page zoom.
+   frame.style.height=Math.ceil(bh+frame.clientTop*2)+'px'
+   vh=Math.ceil(bh)
+   maxZoom=Math.max(8,Math.min(16,1/fit))
+   svg.style.width=bw*rasterScale+'px';svg.style.height=bh*rasterScale+'px'
+  }
+  function render(value,a){
+   if(!Number.isFinite(value))return
+   scale=clamp(value,.75,maxZoom)
+   const sw=bw*scale,sh=bh*scale
+   const width=Math.max(vw,Math.ceil(sw)),height=Math.max(vh,Math.ceil(sh))
+   ox=Math.max(0,(width-sw)/2);oy=Math.max(0,(height-sh)/2)
+   stage.style.width=width+'px';stage.style.height=height+'px'
+   svg.style.transform='translate('+ox+'px,'+oy+'px) scale('+(scale/rasterScale)+')'
+   if(a){frame.scrollLeft=ox+a.u*scale-a.x;frame.scrollTop=oy+a.v*scale-a.y}
+   indicator.textContent=Math.round(scale*100)+'%'
+   controls.querySelector('[data-z="-1"]').disabled=scale<=.7501
+   controls.querySelector('[data-z="1"]').disabled=scale>=maxZoom-.001
+   frame.dataset.zoom=String(scale)
+   frame.classList.toggle('zoomed',sw>vw+1||sh>vh+1)
+  }
+  // Avoid blurry cached SVGs after a gesture: rasterize at the final scale
+  // once, not for every incoming touch/wheel event.
+  function settle(){
+   clearTimeout(settleTimer);settleTimer=0
+   if(!frame.isConnected)return
+   rasterScale=scale
+   svg.style.width=bw*rasterScale+'px';svg.style.height=bh*rasterScale+'px'
+   svg.style.transform='translate('+ox+'px,'+oy+'px)'
+   svg.style.willChange='auto'
+  }
+  function flush(){
+   if(raf)cancelAnimationFrame(raf)
+   raf=0
+   if(pending){const p=pending;pending=null;render(p.scale,p.anchor)}
+  }
+  function queue(value,a){
+   svg.style.willChange='transform'
+   pending={scale:value,anchor:a}
+   if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(pending){const p=pending;pending=null;render(p.scale,p.anchor)}})
+  }
+  function set(value){
+   flush();render(value,anchor(vw/2,vh/2));settle()
+  }
+  function fit(big=false){
+   flush();render(big?Math.min(maxZoom,nativeW/bw):1)
+   frame.scrollLeft=frame.scrollWidth;frame.scrollTop=frame.scrollHeight;settle()
+  }
+  function snapshot(){flush();return {scale,left:frame.scrollLeft,top:frame.scrollTop}}
+  function restore(s){if(!s)return;flush();render(s.scale);frame.scrollLeft=s.left;frame.scrollTop=s.top;settle()}
+  function resize(){
+   if(!frame.isConnected||!frame.clientWidth||Math.abs(frame.clientWidth-vw)<2&&Math.abs(window.innerHeight-windowH)<48)return
+   flush();const old=anchor(vw/2,vh/2),oldW=bw,oldH=bh
+   measure();render(scale,{u:old.u*bw/oldW,v:old.v*bh/oldH,x:vw/2,y:vh/2});settle()
+  }
+  function pair(touches){
+   const a=touches[0],b=touches[1]
+   return {...point((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2),distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+  }
+  frame.addEventListener('touchstart',e=>{
+   if(e.touches.length===1){firstTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};return}
+   if(e.touches.length!==2)return
+   e.preventDefault();flush()
+   const m=pair(e.touches);pinch={distance:Math.max(1,m.distance),scale,anchor:anchor(m.x,m.y)}
+   blockUntil=performance.now()+350
+  },{passive:false})
+  frame.addEventListener('touchmove',e=>{
+   if(e.touches.length===2){
+    e.preventDefault();const m=pair(e.touches)
+    if(!pinch?.distance){flush();pinch={distance:Math.max(1,m.distance),scale,anchor:anchor(m.x,m.y)}}
+    queue(pinch.scale*m.distance/pinch.distance,{...pinch.anchor,x:m.x,y:m.y})
+    blockUntil=performance.now()+350
+   }else if(firstTouch&&e.touches.length===1&&Math.hypot(e.touches[0].clientX-firstTouch.x,e.touches[0].clientY-firstTouch.y)>8){
+    blockUntil=performance.now()+350
+   }
+  },{passive:false})
+  function endPinch(){
+   if(pinch){flush();pinch=null;blockUntil=performance.now()+350;settle()}
+   firstTouch=null
+  }
+  frame.addEventListener('touchend',endPinch,{passive:true})
+  frame.addEventListener('touchcancel',endPinch,{passive:true})
+  // Safari's desktop/trackpad gesture events are local to the chart too.
+  frame.addEventListener('gesturestart',e=>{
+   e.preventDefault();if(pinch?.distance)return;flush();const m=point(e.clientX||frame.getBoundingClientRect().left+vw/2,e.clientY||frame.getBoundingClientRect().top+vh/2)
+   pinch={scale,anchor:anchor(m.x,m.y)};blockUntil=performance.now()+350
+  },{passive:false})
+  frame.addEventListener('gesturechange',e=>{
+   e.preventDefault();if(!pinch||pinch.distance)return
+   queue(pinch.scale*e.scale,pinch.anchor)
+  },{passive:false})
+  frame.addEventListener('gestureend',e=>{e.preventDefault();if(!pinch?.distance)endPinch()},{passive:false})
+  frame.addEventListener('wheel',e=>{
+   if(!e.ctrlKey&&!e.metaKey)return
+   e.preventDefault()
+   const p=point(e.clientX,e.clientY),k=e.deltaMode===1?16:e.deltaMode===2?vh:1
+   const next=clamp((pending?.scale??scale)*Math.exp(-e.deltaY*k*.003),.75,maxZoom)
+   queue(next,anchor(p.x,p.y));clearTimeout(settleTimer);settleTimer=setTimeout(()=>{flush();settle()},120)
+  },{passive:false})
+  // A gesture must never accidentally toggle a stitch in the editable chart.
+  frame.addEventListener('click',e=>{if(pinch||performance.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation()}},true)
+  controls.addEventListener('click',e=>{
+   const button=e.target.closest('[data-z]');if(!button)return
+   const z=+button.dataset.z
+   if(!z)fit(false);else set(scale*Math.pow(1.3,z))
+  })
+  measure();fit(expanded)
+  const api={fit,snapshot,restore,resize}
+  instances.set(frame,api);return api
+ }
+ const each=(root,fn)=>[...root.querySelectorAll('.graphFrame.chartZoomFrame')].map(frame=>fn(instances.get(frame)))
+ let resizeFrame=0
+ window.addEventListener('resize',()=>{if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;each(document,api=>api?.resize())})},{passive:true})
+ return {attach(root,expanded=false){root.querySelectorAll('.graphFrame').forEach(frame=>attachFrame(frame,expanded))},
+  fit(root,expanded=false){each(root,api=>api?.fit(expanded))},
+  snapshot(root){return each(root,api=>api?.snapshot())},
+  restore(root,saved){let i=0;each(root,api=>api?.restore(saved[i++]))}}
+})()
