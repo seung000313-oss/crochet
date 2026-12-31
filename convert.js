@@ -42,7 +42,7 @@ function bindTabs(){
  $$('[data-mode]').forEach(t=>t.onclick=()=>t.dataset.mode==='photo'?studio():t.dataset.mode==='object'?objectStudio():convertStudio(t.dataset.mode))
 }
 function blankBook(mode){
- return {mode,title:mode==='filet'?'방안뜨기 도일리':'나의 기호 도안',source:'',original:'',lang:'eng',uk:false,filled:false,page:0,pages:[],done:{}}
+ return {mode,title:mode==='filet'?'방안뜨기 도일리':'나의 기호 도안',source:'',original:'',lang:'eng',uk:false,filled:false,page:0,pages:[],done:{},doneRuns:{}}
 }
 const drafts={text:blankBook('text'),filet:blankBook('filet')}
 function loadAlpaca(){
@@ -54,7 +54,7 @@ function openConverted(r){
  const b=drafts[r.mode]={...blankBook(r.mode),...r,pages:[],page:0}
  showChart(b,archive)
 }
-function changeBook(b){b.done={};delete b.id}
+function changeBook(b){b.done={};b.doneRuns={};delete b.id}
 function setSource(b,s){
  changeBook(b);b.original=b.source=s;$('#source').value=s
 }
@@ -238,10 +238,31 @@ function chartGroups(b){
  if(b.mode==='filet')return [{name:'방안뜨기',rows:filetRows(b.source,b.filled)}]
  return crochet.parse(b.source,b.uk)
 }
+// The stored row keys remain compatible with older projects. Partial runs
+// are stored separately, indexed in the actual knitting direction.
+function chartRuns(row,index,mesh){
+ const ops=index%2?[...row.ops].reverse():row.ops
+ const runs=[]
+ ops.forEach((op,i)=>{
+  const last=runs.at(-1)
+  if(last?.op===op)last.length++
+  else runs.push({op,start:i,length:1})
+ })
+ return runs.map(r=>({...r,col:index%2?ops.length-r.start-r.length:r.start,
+  label:mesh?(r.op==='B'?'채움 ':'빈칸 ')+r.length:r.op+' '+r.length+'코',
+  display:mesh?(r.op==='B'?'⬛️ ':'⬜️ ')+r.length:r.op+' '+r.length+'코'}))
+}
+function chartRunSelection(b,id,count){
+ if(b.done?.[id])return new Set(Array.from({length:count},(_,i)=>i))
+ const saved=b.doneRuns?.[id]
+ return new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<count):[])
+}
 function showChart(b,back=null,fit=true){
  const mesh=b.mode==='filet',color=b.mode==='color',blocks=mesh||color
  const groups=chartGroups(b)
  if(!groups.length)throw Error('단별 설명을 적어 주세요.')
+ b.done=b.done||{};b.doneRuns=b.doneRuns||{}
+ const rowRuns=groups.map(g=>g.rows.map((r,k)=>blocks?chartRuns(r,k,mesh):[]))
  const rows=groups.flatMap(g=>g.rows),flagged=rows.filter(r=>r.issues.length||r.estimate),cols=rows[0].ops.length
  const summary=color?cols+'코 × '+rows.length+'단 · '+b.palette.length+'색':mesh?'완성 '+cols+'칸 × '+rows.length+'단 · 원본 '+(cols-2)+'칸 × '+(rows.length-3)+'단':rows.length+'단 중 '+flagged.length+'단 확인 필요'
  const yarns=color?b.palette.map((c,i)=>'ABCDEFGH'[i]+' '+c).join('　'):''
@@ -250,16 +271,18 @@ function showChart(b,back=null,fit=true){
  const html=groups.map((g,j)=>{
   lines.push('',g.name)
   const used=new Set(g.rows.flatMap(r=>r.ops))
-  const legend=color?yarns:mesh?'□ 빈칸　■ 채운 칸':Array.from(used).map(op=>crochet.symbols[op]+' '+crochet.names[op]).join('　')
+  const legend=color?yarns:mesh?'⬜️ 빈칸　⬛️ 채움':Array.from(used).map(op=>crochet.symbols[op]+' '+crochet.names[op]).join('　')
   g.legend=blocks?(color?'시작 사슬 '+(cols+1)+'코　':'')+legend+'　홀수 단 ←　짝수 단 →':legend+(g.rows.some(r=>r.issues.length||r.estimate)?'　※ 확인할 단 있음':'')
   const t=g.rows.map((r,k)=>{
    let id=j+'-'+k,issues=[...r.issues]
    if(r.estimate)issues.push('배치 추정 · 원본 대조 필요')
    let desc=r.explain||'해독 보류',count=r.made==null?'?':r.made
    lines.push(r.i+'단  '+desc+'  ['+count+(mesh?'칸':'코')+'] '+(r.note||'')+' '+issues.join(' · '))
+   const runs=rowRuns[j][k],selected=chartRunSelection(b,id,runs.length)
+   const instruction=blocks?`<div class="runSequence"><span aria-hidden="true">${k%2?'→':'←'}</span> ${runs.map((run,i)=>`<button type="button" class="patternRun" data-run="${id}:${i}" aria-label="${r.i}단 ${i+1}번째 구간 ${escapeHtml(run.label)}" aria-pressed="${selected.has(i)}">${mesh?'<span class="runSymbol" aria-hidden="true">'+(run.op==='B'?'⬛️':'⬜️')+'</span> '+run.length:escapeHtml(run.display)}</button>`).join('')}</div>`:`<div>${escapeHtml(desc)}</div>`
    return `<tr class="${b.done[id]?'done':''}" id="row${id}">
    <td><label><input type="checkbox" data-check="${id}" ${b.done[id]?'checked':''}>${r.i}단</label></td>
-   <td><div>${escapeHtml(desc)}</div>${r.note?'<p class="subtle">'+escapeHtml(r.note)+'</p>':''}
+   <td>${instruction}${r.note?'<p class="subtle">'+escapeHtml(r.note)+'</p>':''}
    ${issues.length?'<div class="problem">'+escapeHtml(issues.join(' · '))+'</div>':''}
    ${blocks?'':`<div class="sourceLine"><span>${escapeHtml(r.raw)}</span> <button class="tiny" data-line="${r.line}">수정</button></div>`}
    ${r.fix?`<button class="suggest" data-fix="${r.line}">목표 코 수 기준 수정안　${escapeHtml(r.fix)}　적용</button>`:''}</td>
@@ -268,7 +291,7 @@ function showChart(b,back=null,fit=true){
   return `<section class="work"><h3>${escapeHtml(g.name)}</h3>
   <p class="legend">${legend}</p>
   ${color?yarnTools(b):''}
-  <div class="gridArea${fit?' fit':''}">${stitchGrid(g.rows)}</div>
+  <div class="gridArea${fit?' fit':''}" data-chart-group="${j}">${stitchGrid(g.rows)}</div>
   <table class="readTable"><thead><tr><th>단</th><th>${color?'뜨는 방향과 색상별 코 수':mesh?'뜨는 방향과 칸 수':'한국어 풀이와 원문'}</th><th>완성</th></tr></thead><tbody>${t}</tbody></table></section>`
  }).join('')
  const guide=color?start:mesh?'위 2줄, 아래·왼쪽·오른쪽 각 1줄을 추가했어요. 홀수 단은 오른쪽부터, 짝수 단은 왼쪽부터 읽으세요.':'오른쪽 아래부터 한 줄씩 읽으세요. 한 칸은 동작 하나이며, 늘림은 2코를 만듭니다. 회색은 비어 있는 자리, 노랑은 확인할 단입니다.'
@@ -299,10 +322,68 @@ function showChart(b,back=null,fit=true){
  $('#saveChart').onclick=$('#save2').onclick=()=>askName(b.title,save)
  const allKeys=groups.flatMap((g,j)=>g.rows.map((_,k)=>j+'-'+k))
  const progress=()=>{const t=Exhibition.status(b,{keys:allKeys});$('#chartProgress progress').value=t.percent;$('#chartProgress small').textContent='완료 '+t.done+'/'+t.total+'단 · '+t.percent+'%'+(t.percent>=90?' · 전시 준비 대상':'')}
- progress()
+ // Overlay only the progress layer; the original symbols, grid lines and
+ // graph editing coordinates stay intact. Split panels use global offsets.
+ function paintGroup(j){
+  const group=groups[j]
+  $$('[data-chart-group="'+j+'"] .graph').forEach(svg=>{
+   const x0=+svg.dataset.gridX,y0=+svg.dataset.gridY,w=svg.viewBox.baseVal.width,h=svg.viewBox.baseVal.height
+   const cols=(w-80)/24,rows=(h-50)/24
+   let path='',completePath=''
+   for(let k=y0;k<y0+rows;k++){
+    const row=group.rows[k],id=j+'-'+k
+    const runs=rowRuns[j][k],selected=chartRunSelection(b,id,runs.length)
+    const ranges=b.done[id]?[{col:0,length:row.ops.length}]:runs.filter((_,i)=>selected.has(i))
+    for(const {col,length} of ranges){
+     const a=Math.max(col,x0),z=Math.min(col+length,x0+cols)
+     if(a>=z)continue
+     const x=w-40-(z-x0)*24,y=h-25-(k-y0+1)*24,span=(z-a)*24
+     const segment='M'+x+' '+y+'h'+span+'v24h-'+span+'Z'
+     if(b.done[id])completePath+=segment;else path+=segment
+    }
+   }
+   for(const [kind,d] of [['partial',path],['complete',completePath]]){
+    let layer=svg.querySelector('.chart-progress-overlay.'+kind)
+    if(!layer){
+     layer=document.createElementNS('http://www.w3.org/2000/svg','path')
+     layer.setAttribute('class','chart-progress-overlay '+kind);layer.setAttribute('aria-hidden','true')
+     // The original grid lines and numbers remain above both progress colors.
+     const art=svg.children[1]
+     svg.insertBefore(layer,art.nextSibling)
+    }
+    layer.setAttribute('d',d)
+   }
+  })
+ }
+ function refreshRow(id){
+  const [j,k]=id.split('-').map(Number),row=$('#row'+id)
+  const runs=rowRuns[j][k],selected=chartRunSelection(b,id,runs.length)
+  const check=row.querySelector('[data-check]')
+  check.checked=!!b.done[id];check.indeterminate=!check.checked&&selected.size>0
+  row.classList.toggle('done',check.checked)
+  row.querySelectorAll('[data-run]').forEach((button,i)=>button.setAttribute('aria-pressed',String(selected.has(i))))
+ }
+ function changeProgress(id,change){
+  const oldDone={...b.done},oldRuns={...b.doneRuns}
+  change()
+  if(!save(b.title)){b.done=oldDone;b.doneRuns=oldRuns}
+  refreshRow(id);paintGroup(+id.split('-')[0]);progress()
+ }
+ allKeys.forEach(refreshRow);groups.forEach((_,j)=>paintGroup(j));progress()
  $$('[data-check]').forEach(el=>el.onchange=()=>{
-  b.done[el.dataset.check]=el.checked;el.closest('tr').classList.toggle('done',el.checked)
-  progress();save(b.title)
+  const id=el.dataset.check,checked=el.checked
+  changeProgress(id,()=>{b.done[id]=checked;delete b.doneRuns[id]})
+ })
+ $$('[data-run]').forEach(el=>el.onclick=()=>{
+  const [id,index]=el.dataset.run.split(':'),[j,k]=id.split('-').map(Number),i=+index
+  const count=rowRuns[j][k].length
+  changeProgress(id,()=>{
+   const selected=chartRunSelection(b,id,count)
+   if(selected.has(i))selected.delete(i);else selected.add(i)
+   b.done[id]=selected.size===count
+   if(b.done[id]||!selected.size)delete b.doneRuns[id]
+   else b.doneRuns[id]=[...selected].sort((a,z)=>a-z)
+  })
  })
  $$('[data-line]').forEach(el=>el.onclick=()=>{
   let raw=b.source.split('\n'),i=+el.dataset.line,p=raw.slice(0,i).reduce((n,s)=>n+s.length+1,0)
@@ -346,7 +427,7 @@ function showChart(b,back=null,fit=true){
      const index=y*(cols+1)+x,letter='ABCDEFGH'[b.brush||0]
      if(b.source[index]===letter)return
      b.source=b.source.slice(0,index)+letter+b.source.slice(index+1)
-     delete b.done['0-'+(rows.length-1-y)]
+     delete b.done['0-'+(rows.length-1-y)];delete b.doneRuns['0-'+(rows.length-1-y)]
      redraw(i);return
     }
     if(x<1||y<2||x>=cols-1||y>=rows.length-1)return toast('추가한 테두리는 원문 수정에서 변경하세요.')

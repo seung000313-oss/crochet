@@ -177,3 +177,21 @@ button:disabled{cursor:wait;opacity:.65}
  .gridPage .graph .heavy{stroke-width:3}
 }
 
+
+/* Progress is separate from the pattern's original colors and symbols. */
+#view .readTable tr.done{background:#dcead6}
+.patternRun{display:inline-block;min-height:32px;padding:2px 3px;margin:0;border:0;border-radius:3px;background:transparent;box-shadow:none;font:inherit;color:inherit;vertical-align:middle;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.patternRun[aria-pressed="true"]{background:#d5d5d5;color:#555}
+#view .readTable tr.done .patternRun[aria-pressed="true"]{background:transparent;color:inherit}
+.patternRun:focus-visible{outline:2px solid #476c52;outline-offset:1px}
+.runSymbol{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:1em;line-height:1;vertical-align:-.05em}
+#view .readTable:has(.runSequence) td{font-size:16px;line-height:1.5}
+#view .readTable:has(.runSequence) th{font-size:14px}
+#view .readTable:has(.runSequence) td:first-child label{font-size:16px}
+#view .readTable:has(.runSequence) td:last-child{font-size:15px}
+.runSequence{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px}
+.runSequence>span:first-child{flex:0 0 auto}
+.chart-progress-overlay{fill:#a0a0a0;fill-opacity:.55;pointer-events:none}
+.chart-progress-overlay.complete{fill:#70aa78;fill-opacity:.5}
+@media(pointer:coarse){.patternRun{min-height:40px;padding-inline:4px}}
+@media print{#view .readTable:has(.runSequence) td,#view .readTable:has(.runSequence) th,#view .readTable:has(.runSequence) td:first-child label{font-size:10pt}.chart-progress-overlay{display:none}.patternRun[aria-pressed="true"],#view .readTable tr.done{background:transparent;color:inherit}.patternRun{display:inline!important;padding:0;min-height:0}}
