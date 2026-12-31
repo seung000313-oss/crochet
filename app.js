@@ -51,17 +51,23 @@ let draft=null,pic=null,sel=0
 const GUINEA_SHOP_OPEN=true
 const openPlace=[studio,gauge,checker,library,archive,exhibition,guineaShop]
 places.forEach(([name,desc,x,y,color],i)=>{
+ if([1,2,3].includes(i)){
+  const tool=document.createElement('button')
+  tool.textContent=name;tool.onclick=()=>{openPlace[i]()}
+  $('#tools').append(tool);return
+ }
  let a=document.createElement('button'),b=document.createElement('button')
+ a.dataset.place=b.dataset.place=i
  a.className='spot';a.style.left=x/544*100+'%';a.style.top=y/392*100+'%';a.textContent=name
  b.className='menu';b.innerHTML='<canvas width="24" height="24" aria-hidden="true" id="icon'+i+'" style="background:'+color+'"></canvas><span><strong>'+name+'</strong><small>'+desc+'</small></span>'
  for(let el of [a,b]){
-  if(i===6&&!GUINEA_SHOP_OPEN){el.disabled=true;el.setAttribute('aria-label','기니 상점, coming soon!');el.classList.add('coming-soon');continue}
   el.onclick=openPlace[i]
   for(let ev of ['mouseenter','focus','mouseleave','blur'])el.addEventListener(ev,()=>[a,b].forEach(t=>t.classList.toggle('on',['mouseenter','focus'].includes(ev))))
  }
  $('#spots').append(a);$('#buildings').append(b)
 })
-drawTown()
+drawTownIcons()
+startGuineaStreet()
 setTimeout(()=>{Exhibition.restore();GuineaShop.sync()},0)
 $('#close').onclick=()=>room.close()
 $('#help').onclick=help

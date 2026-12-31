@@ -61,7 +61,7 @@ window.GuineaShop=(()=>{
   const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>'
   const detail=(d,fill=patch)=>path(d,fill,'none')
   const star=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+detail('M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z','#fff7b9')+'</g>'
-  const body='M33 71 Q24 62 27 49 C18 45 21 24 35 24 C31 14 50 9 51 20 C58 13 73 18 69 29 C81 30 80 49 72 54 Q76 66 69 75 Q51 78 33 76Z'
+  const body='M32 58C20 56 18 44 23 35Q26 27 35 24C31 13 48 10 51 20C59 13 74 18 69 29C83 38 83 53 68 58'
   const spots={
    cream:detail('M23 30Q25 24 35 24C31 14 50 9 51 20C58 13 73 18 69 29Q62 35 54 29Q49 25 44 32Q38 37 35 30Q31 27 23 30'),
    choco:[[30,32],[41,21],[60,25],[69,50],[36,67],[64,70]].map(([x,y])=>dot(x,y,3.4,patch)).join(''),
@@ -88,15 +88,30 @@ window.GuineaShop=(()=>{
    overalls:path('M31 55H37L42 64H58L63 55H69L66 66H72V76Q54 79 29 76V66H35Z',c)+dot(39,65,2,a)+dot(61,65,2,a)+trim('M44 68H56V73L50 75 44 73Z'),
    bow:path('M62 24Q45 8 49 28L62 27Q75 39 76 17Z',c)+dot(62,25,3.8,a)
   }
-  const group=(name,art)=>'<g class="g-'+name+'">'+art+'</g>'
-  const arms=group('left',path('M30 51Q22 52 14 49Q10 32 6 33Q4 35 10 54Q15 57 31 57',coat))+
-   group('right',path('M69 52Q85 47 90 52Q92 60 87 68Q85 69 85 56Q82 55 69 59',coat))
-  const legs=group('footL',path('M37 74Q28 69 26 74Q26 85 31 88L33 78L39 78',coat))+
-   group('footR',path('M60 74Q64 91 69 91Q72 88 70 72',coat))
-  const eyes=group('eyes',path('M36 36Q40 26 45 34M54 35Q59 27 63 36','none',ink,2.15))
-  const mouth=group('mouth',path('M39 46Q46 57 55 47M45 51Q49 56 54 53Q52 62 48 55','none',ink,1.8))
-  const face=eyes+mouth+group('shout',path('M35 34L44 37 36 40M62 34L54 37 62 40','none',ink,2.4)+path('M41 51Q47 41 56 50Q56 59 48 58Q42 58 41 51Z','#48252e')+detail('M44 55Q48 50 54 54Q51 59 44 55','#f39691'))
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><style>.g-shout{display:none}</style><ellipse cx="50" cy="91" rx="30" ry="4" fill="#432e372a"/>'+group('body',legs+path(body,coat)+(spots[id]||'')+arms+face+(clothes[k]||''))+'</svg>'
+  const group=(name,art,hide=false)=>'<g class="g-'+name+'"'+(hide?' style="display:none"':'')+'>'+art+'</g>'
+  const legs=group('footL',path('M39 78Q38 84 42 89Q44 90 45 79',coat))+
+   group('footR',path('M53 79Q54 88 57 90Q60 90 60 78',coat))
+  const torso=path('M33 52C24 58 28 73 34 78C42 85 58 85 66 79Q77 68 68 52',coat)
+  const arms=group('left',path('M32 58Q21 59 14 55Q9 37 5 38Q2 39 10 59Q22 64 32 63',coat))+
+   group('right',path('M68 59Q86 54 90 59Q92 65 87 74Q85 75 85 62Q80 61 68 65',coat))
+  const paws=group('pawL',path('M30 60Q22 67 34 71Q44 73 33 64',coat))+
+   group('pawR',path('M71 60Q79 68 66 71Q56 72 68 64',coat))
+  const gleam=(x,y,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+
+   path('M-3 2C-4-6 2-7 3-3C6 6-2 7-3 2Z',ink,ink,1)+dot(1,-2,1.6,'white')+dot(-1,2,.8,'white')+'</g>'
+  const bright=group('bright',gleam(41,33,21)+gleam(59,33,-15))
+  const eyes=group('eyes',path('M35 34C36 29 42 27 44 33M54 33Q58 26 64 34','none',ink,2),true)
+  const sleepy=group('sleepy',path('M36 34L43 34M56 33L64 35','none',ink,2.6),true)
+  const blush=path('M29 40l-2 4M32 40l-2 4M35 40l-2 4M66 41l-1 4M69 41l-1 4M72 40l-1 4','none','#cd7771',1.15)
+  const mouth=group('mouth',path('M40 46Q45 54 51 50Q54 51 59 46M50 51L50 53M45 52Q50 56 55 52M49 54Q52 62 55 53','none',ink,1.65))
+  const shout=group('shout',path('M34 32L42 35 35 38M64 32L56 35 64 38','none',ink,2.2)+path('M39 45Q46 52 58 44Q57 55 51 57Q44 58 39 45Z',ink)+detail('M44 53Q49 49 55 52Q52 59 44 53','#f18e87'),true)
+  const face=group('face',eyes+bright+sleepy+mouth+shout+blush)
+  const hat=['hood','bonnet','bow'].includes(k)
+  const head=group('head',path(body,coat)+(spots[id]||'')+path(body,'none',ink,1.6)+face+(hat?clothes[k]:''))
+  const outfit=!hat&&k?'<g transform="translate(5 8) scale(.9 .94)">'+clothes[k]+'</g>':''
+  const notes=group('notes',path('M11 18L8 9 17 5 20 13 M88 31L85 21Q91 22 93 26','none',ink,1.6)+[dot(9,19,2.7,ink),dot(18,14,2.6,ink),dot(86,32,2.8,ink)].join(''),true)
+  const upset=group('upset',path('M12 39Q7 47 9 54M6 43L4 48M82 16L90 8M86 21L96 18','none',ink,1.6)+path('M22 15Q12 22 19 24Q24 24 22 15Z','#9ee5ff',ink,1.2),true)
+  const doll=legs+torso+head+outfit+group('dance',arms,true)+group('paws',paws)
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+'</svg>'
  }
  function sprite(p,o){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(character(p,o))}
  // [speech, rock, hop, arm swing, tempo, horizontal travel, expression]
@@ -116,9 +131,11 @@ window.GuineaShop=(()=>{
  function animate(root,p,o){
   root.innerHTML=character(p,o)
   const [speech,rock,hop,swing,speed,travel,pose]=motions[p.id]
-  const [body,left,right,footL,footR,eyes,mouth,shout]=['body','left','right','footL','footR','eyes','mouth','shout'].map(k=>root.querySelector('.g-'+k))
+  const parts=Object.fromEntries([...root.querySelectorAll('g[class]')].map(el=>[el.getAttribute('class').slice(2),el]))
+  const {body,left,right,footL,footR}=parts
   const rotate=(el,a,x,y)=>el.setAttribute('transform','rotate('+a+' '+x+' '+y+')')
-  function frame(time,held=false,reduced=false,land=0){
+  function frame(time,held=false,reduced=false,land=0,action="walk"){
+   if(reduced)time=0
    const t=time/1000,step=reduced?0:Math.sin(t*12)
    let dx=0,dy=-Math.abs(step)*2,angle=step*4,sx=1,sy=1-land*.15,l=step*10,r=step*10,kick=step*20
    let shut=false,yell=false
@@ -150,12 +167,29 @@ window.GuineaShop=(()=>{
     if(pose==='hide'){l=115+s*5;r=-122-c*5;shut=true;dy=3}
     if(pose==='jump'){l=74;r=-82;dy=-11*Math.max(0,s);sy=.89+.2*Math.max(0,s);kick=s*24}
    }
+   const dancing=!held&&action==='dance'
+   if(dancing){
+    const beat=reduced?1:Math.sin(t*10)
+    l=beat*24;r=beat*26;kick=beat*43;sx=1+.045*beat;sy=1-.06*beat
+    angle=beat*12;dy=-5*Math.abs(beat)
+   }
+   const flash=held&&pose==='yell'&&!reduced&&t<.13
+   if(flash){sx=.88;sy=1.14;yell=false}
+   const long=held||dancing
+   const blink=!reduced&&!long&&time%3310>3190
+   const happy=dancing||shut||held&&!yell&&!flash||(!held&&['sway','wave','float'].includes(pose))
+   const sleepy=blink||land>.16||(!held&&!dancing&&pose==='hide')
+   const show=(key,value)=>parts[key].style.display=value?'inline':'none'
+   show('paws',!long);show('dance',long);show('notes',dancing);show('upset',held&&yell)
+   show('sleepy',!yell&&sleepy);show('shout',yell);show('mouth',!yell)
+   show('bright',!yell&&!happy&&!sleepy);show('eyes',!yell&&happy&&!sleepy)
    body.setAttribute('transform','translate('+(50+dx)+' '+(53+dy+land*4)+') rotate('+angle+') scale('+sx+' '+sy+') translate(-50 -53)')
-   rotate(left,l,28,54);rotate(right,r,71,55)
-   rotate(footL,kick,34,74);rotate(footR,-kick,66,74)
-   eyes.setAttribute('transform',shut?'translate(0 29) scale(1 .19)':'')
-   eyes.style.display=mouth.style.display=yell?'none':''
-   shout.style.display=yell?'inline':'none'
+   rotate(left,l,30,60);rotate(right,r,69,61)
+   rotate(footL,kick,42,80);rotate(footR,-kick,57,80)
+   rotate(parts.pawL,l,30,63);rotate(parts.pawR,r,70,63)
+   rotate(parts.head,-angle*.26,50,53)
+   parts.face.setAttribute('transform','translate('+(reduced?0:Math.sin(t*3)*1.3)+' '+(flash?-3:0)+')')
+   parts.notes.setAttribute('transform','translate(0 '+(reduced?0:Math.sin(t*9)*3)+')')
   }
   frame(0)
   return {speech,frame}
@@ -169,7 +203,7 @@ window.GuineaShop=(()=>{
   show('기니 상점',`<div class="guinea-shop-hero">
   <button id="guineaStage" aria-label="기니휘기 반응 보기"><span class="guinea-speech" hidden></span><span class="guinea-art"></span></button>
   <div><p class="subtle">미리 입어 보기</p><h2>${pet.name}</h2><p>${outfit?.name||'기본 모습'}</p>
-  <button class="tiny" id="react">잡아 보기</button></div></div>
+  <button class="tiny" id="dance">춤추기</button> <button class="tiny" id="react">잡아 보기</button></div></div>
   <div class="guinea-vouchers"><div><span>스킨 선택권</span><strong>${g.pet}장</strong></div><div><span>옷 선택권</span><strong>${g.outfit}장</strong></div></div>
   <p class="subtle">작품 한 점을 완성하면 스킨 1개와 옷 3벌을 고를 수 있어요. 미리 보기는 자유예요.</p>
   <div class="guinea-tabs" role="group" aria-label="수집품 종류"><button id="guineaPets" aria-pressed="${isPet}">스킨 ${s.pets.length}/${pets.length}</button><button id="guineaClothes" aria-pressed="${!isPet}">옷 ${s.clothes.length}/${clothes.length}</button></div>
@@ -181,18 +215,20 @@ window.GuineaShop=(()=>{
   const stage=$('#guineaStage'),avatar=animate(stage.querySelector('.guinea-art'),pet,outfit)
   const bubble=stage.querySelector('.guinea-speech'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   bubble.textContent=avatar.speech
-  let end=0
+  let end=0,start=0,animation=0,previewMode='walk'
   function preview(t){
    if(!stage.isConnected||!room.open)return
-   const held=t<end
+   const playing=t<end,held=playing&&previewMode==='hold'
    bubble.hidden=!held
-   avatar.frame(t,held,reduced)
-   if(held)requestAnimationFrame(preview)
+   avatar.frame(t-start,held,reduced,0,playing?previewMode:'walk')
+   if(playing)animation=requestAnimationFrame(preview)
   }
-  stage.onclick=$('#react').onclick=()=>{
-   const start=performance.now(),playing=end>start;end=start+1750
-   if(!playing)preview(start)
+  function play(mode){
+   cancelAnimationFrame(animation);previewMode=mode
+   start=performance.now();end=start+2200;preview(start)
   }
+  stage.onclick=$('#react').onclick=()=>play('hold')
+  $('#dance').onclick=()=>play('dance')
   $('#guineaPets').onclick=()=>open('pet',pet,outfit)
   $('#guineaClothes').onclick=()=>open('outfit',pet,outfit)
   $$('[data-item]').forEach(button=>button.onclick=()=>{

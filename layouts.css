@@ -1,0 +1,123 @@
+/* Shared navigation, two home compositions. The project dialogs stay independent. */
+@media screen{
+ .pocketControls,.consoleName,.consoleSpeaker,#buildings em{display:none}
+ body[data-ui] main{min-height:0}
+ body[data-ui] main #map{min-height:0;aspect-ratio:auto;max-height:none;isolation:isolate}
+ body[data-ui] main #island{max-height:none;max-width:none}
+ body[data-ui] #town-menu button{font-family:inherit}
+ body[data-ui] .menu strong,body[data-ui] .menu small{font-family:inherit}
+ [data-ui=snow] :is(header h1,header button,main button,main h2,main h3){font-family:inherit}
+ /* 01 / A full-field walking map with a hotbar. */
+ [data-ui=street]{background:#2c523f}
+ [data-ui=street]>header{position:absolute;left:0;right:0;top:0;background:none;border:none;height:auto;padding:calc(15px + var(--safe-top)) 20px 0;pointer-events:none}
+ [data-ui=street] header>*{pointer-events:auto}
+ [data-ui=street] header h1,[data-ui=street] #town-menu-toggle{background:#fff2c9;box-shadow:inset 0 -4px #ecc389,0 3px #523326,0 5px #3922133d;border:3px solid #5c3725;border-radius:4px;padding:10px 16px}
+ [data-ui=street] header h1{padding-left:58px;font-size:20px;line-height:1.3}
+ [data-ui=street] #logo{position:absolute;left:34px;width:34px}
+ [data-ui=street] #town-menu{top:calc(100% + 6px)}
+ [data-ui=street] main{display:block;position:relative}
+ [data-ui=street] main #map{height:max(510px,100dvh);border:0}
+ [data-ui=street] main #spots .spot{font-size:clamp(13px,1.87cqw,26px);border:3px solid #573328;box-shadow:0 3px #86482c,inset 0 -4px #efc48c,0 6px #49332a36}
+ [data-ui=street] main nav{position:absolute;bottom:calc(12px + var(--safe-bottom));z-index:4;left:50%;transform:translateX(-50%);background:#714a32;border:3px solid #44291f;box-shadow:inset 0 0 0 3px #dda263,0 3px #36251c;padding:7px;border-radius:9px}
+ [data-ui=street] .intro,[data-ui=street] #buildings :is(small,.menu:after){display:none}
+ [data-ui=street] #buildings{display:flex;gap:5px}
+ [data-ui=street] #buildings .menu{display:flex;gap:6px;background:#fff1ca;border:2px solid #582f23;box-shadow:inset 0 -3px #e2ae72;min-height:0;padding:5px 14px 7px;margin:0;width:auto}
+ [data-ui=street] #buildings .menu:hover{background:#ffdd82}
+ [data-ui=street] #buildings .menu:after{display:none}
+ [data-ui=street] #buildings .menu strong{font:700 15px gal;white-space:nowrap}
+ [data-ui=street] #buildings .menu canvas{width:31px;height:31px;padding:1px;background:none!important}
+ /* 04 / Physical controls, a dedicated screen and a single selector. */
+ [data-ui=snow]{--case:#8878c2;--plastic:#302952;--edge:#524881;background-color:#242447;background-image:radial-gradient(#413d66 1.3px,transparent 1.3px);background-size:19px 19px;color:white;font-family:"NanumGothic","Nanum Gothic","Malgun Gothic",sans-serif;overflow-x:hidden}
+ [data-ui=snow] header{border:0;background:none;color:#fff9bf;width:min(94vw,1260px);height:76px;margin:auto;padding:0 9px}
+ [data-ui=snow] header h1{font-weight:800;letter-spacing:-.05em;font-size:24px}
+ [data-ui=snow] #town-menu-toggle{background:#393761;color:#fff5bf;border:2px solid #746a9b;border-radius:28px;font:700 14px monospace;box-shadow:none;letter-spacing:1px}
+ [data-ui=snow] main{display:grid;position:relative;margin:1.5vh auto 46px;grid-template-columns:21% 58% 21%;grid-template-rows:auto auto;width:min(94vw,145dvh,1260px);background:#a999dd;border:5px solid #171833;border-radius:7% 7% 12% 12%/18% 18% 30% 30%;box-shadow:inset 0 8px #d0c4fb,inset 0 -15px var(--case),0 10px var(--edge),0 16px #151530,0 32px 56px #101124;padding:3.7em 0 3.4em;color:#352e61}
+ [data-ui=snow] main #map{grid-area:1/2;aspect-ratio:1.57;align-self:end;border:12px solid var(--plastic);border-bottom-width:5px;border-radius:20px 20px 0 0}
+ [data-ui=snow] main #map #spots .spot{border:none;box-shadow:none;background:none;color:transparent;font-size:13px}
+ [data-ui=snow] main #map #spots .spot:is(.current,:hover){background:#fff4ba;color:#292949;border:2px solid #27264d;box-shadow:2px 2px #292949;font-weight:800;border-radius:12px;white-space:nowrap}
+ [data-ui=snow] main #map #spots .spot.current:after{content:'▼';color:#ffed76;font-size:22px;position:absolute;bottom:calc(100% + 8.5cqw);left:50%;transform:translateX(-50%);text-shadow:0 2px #433669}
+ [data-ui=snow] main nav{grid-area:2/2;align-self:stretch;background:#fff4cc;border:12px solid var(--plastic);border-top:0;border-radius:0 0 21px 21px;color:inherit;padding:0}
+ [data-ui=snow] .intro,[data-ui=snow] #buildings .menu:not(.current){display:none}
+ [data-ui=snow] #buildings{display:block}
+ [data-ui=snow] #buildings .menu{padding:10px 18px;background:none;border:0;min-height:0;color:#272548;box-shadow:none;margin:0;gap:14px}
+ [data-ui=snow] #buildings .menu canvas{width:40px;height:40px}
+ [data-ui=snow] #buildings .menu strong{font-size:20px;font-weight:800}
+ [data-ui=snow] #buildings .menu small{font-size:14px;margin:0}
+ [data-ui=snow] #buildings .menu:after{content:'▶';font-size:19px;transform:none;width:auto;height:auto;border:none}
+ [data-ui=snow] #buildings em{display:block;order:2;font:900 18px monospace}
+ [data-ui=snow] .pocketControls{display:contents}
+ .pad,.consoleKeys{position:absolute;top:47%;transform:translateY(-50%);width:14%;aspect-ratio:1}
+ .pad{left:3.5%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);filter:drop-shadow(0 5px #18182a)}
+ .pad:before{content:'';background:#373659;position:absolute;inset:31%;border-radius:50%}
+ .pad button{background:#373659;position:relative;color:#a69fcc;border-radius:6px;font-size:clamp(10px,1.5vw,19px)}
+ .pad button:nth-child(1){grid-area:1/2}.pad button:nth-child(2){grid-area:2/1}.pad button:nth-child(3){grid-area:2/3}.pad button:nth-child(4){grid-area:3/2}
+ .pad button:active,.consoleKeys button:active{translate:0 3px}
+ .consoleKeys{right:3.5%;display:flex;align-items:center;gap:10%}
+ .consoleKeys button{width:45%;border-radius:50%;aspect-ratio:1;box-shadow:inset 0 4px #ffffff80,0 6px #753c61,0 0 0 6px #61529960;background:#fa7690;color:#5a2b55;font:900 clamp(15px,2.1vw,32px) Arial}
+ .consoleKeys #goKey{margin-top:-36%;background:#ffcf55;box-shadow:inset 0 4px #fffa,0 6px #a76d3d,0 0 0 6px #61529960}
+ .pocketControls span{position:absolute;bottom:21px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:13px}
+ [data-ui=snow] .consoleName{display:block;position:absolute;left:50%;top:18px;transform:translateX(-50%);font:900 21px Arial;letter-spacing:.12em;color:#342d65;white-space:nowrap}
+ .consoleName i{font:italic bold 22px Georgia;letter-spacing:0}
+ [data-ui=snow] .consoleSpeaker{display:block;position:absolute;width:8%;right:8%;bottom:16%;height:8%;background:repeating-linear-gradient(90deg,#645393 0 5%,transparent 6% 19%);transform:rotate(30deg)}
+}
+
+@media screen{
+ [data-ui=snow] main #map{width:100%;aspect-ratio:1.57!important}
+ [data-ui=snow] main{font-family:"NanumGothic","Nanum Gothic","Malgun Gothic",sans-serif}
+ [data-ui=snow] .consoleKeys button{font:900 clamp(15px,2.1vw,32px) Arial}
+ [data-ui] #map .guinea-npc.held{z-index:6}
+ [data-ui] #map .guinea-npc .g-body path[stroke="#231e22"]{stroke-width:2}
+ [data-ui] #map #spots .spot{line-height:1.24}
+ [data-ui=street] .guinea-npc{width:clamp(48px,8.5%,118px)}
+}
+@media screen and (max-width:930px){
+}
+@media screen and (max-width:700px){
+ [data-ui=street]{padding-bottom:0}
+ [data-ui=street]>header{position:relative;padding:calc(12px + var(--safe-top)) 12px 12px;background:#91d5ef}
+ [data-ui=street] header h1{font-size:15px;padding:8px 10px 9px 40px}
+ [data-ui=street] #logo{left:23px;width:26px}
+ [data-ui=street] #town-menu-toggle{font-size:12px;padding:7px}
+ [data-ui=street] main{background:#365b46;min-height:calc(100dvh - 70px)}
+ [data-ui=street] main #map{height:clamp(296px,105vw,64dvh);border-bottom:4px solid #274836}
+ [data-ui=street] main nav{position:relative;bottom:auto;left:auto;width:calc(100% - 28px);transform:none;margin:15px auto 0}
+ [data-ui=street] main #spots .spot{font-size:clamp(11px,3.2cqw,16px);border-width:2px;padding:5px}
+ [data-ui=street] #buildings{display:grid;grid-template-columns:1fr 1fr}
+ [data-ui=street] #buildings .menu{padding:7px 3px 9px;justify-content:center}
+ [data-ui=street] #buildings .menu strong{font-size:13px}
+ [data-ui=street] #buildings .menu canvas{width:26px;height:26px}
+ [data-ui=snow] header{height:72px}
+ [data-ui=snow] header h1{font-size:18px}
+ [data-ui=snow] main{display:grid;margin:8px auto 30px;padding:52px 12px 0;grid-template-columns:100%;grid-template-rows:auto auto clamp(165px,48vw,230px);border-radius:28px 28px 70px 28px}
+ [data-ui=snow] main #map{grid-area:1/1;border-width:7px;aspect-ratio:1.3!important}
+ [data-ui=snow] main nav{grid-area:2/1;border-width:7px}
+ [data-ui=snow] #buildings .menu strong{font-size:16px}
+ [data-ui=snow] #buildings .menu small{font-size:11px}
+ [data-ui=snow] main #map #spots .spot{font-size:11px}
+ [data-ui=snow] #buildings .menu:after{display:block}
+ [data-ui=snow] #buildings .menu{padding:9px;gap:9px}
+ .pad,.consoleKeys{width:30%;top:auto;bottom:57px;transform:none}
+ .pad{left:9%}.consoleKeys{right:8%;bottom:45px}
+ .consoleKeys button{font-size:21px}
+ .pocketControls span{font-size:11px;bottom:22px}
+ [data-ui=snow] .consoleSpeaker{bottom:9%;right:9%;height:5%}
+}
+@media screen{
+ [data-ui=snow] header h1{font-family:"NanumGothic","Nanum Gothic","Malgun Gothic",sans-serif}
+ [data-ui=snow] #town-menu-toggle{font-family:monospace}
+ [data-ui=snow] #town-menu{border:4px solid #302952;background:#d1c8f4;border-radius:15px;box-shadow:0 5px #68569c}
+ [data-ui=snow] #town-menu button{background:transparent;color:#302952}
+ [data-ui] #town-menu button:hover,[data-ui] #town-menu button[aria-pressed=true]{background:#ffedb4;color:#362542}
+ [data-ui=snow] #room{border:5px solid #332c51;border-radius:20px;color:#302942;box-shadow:0 7px #8173be}
+ [data-ui=snow] #room .caption{background:#c7bdf2}
+ body:not([data-ui=street]) #room :is(h2,h3,button,th,summary){font-family:inherit}
+ [data-ui=snow] #room .primary,[data-ui=snow] #room .workTabs button[aria-pressed=true]{background:#524785;box-shadow:none}
+}
+@media screen and (max-width:700px){
+ [data-ui=street] main{display:flex;flex-direction:column}
+ [data-ui=street] main #map{height:clamp(310px,112vw,62dvh)}
+ [data-ui=snow] main #map #spots .spot.current:after{font-size:15px}
+}
+
+
+
