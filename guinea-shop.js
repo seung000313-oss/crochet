@@ -56,9 +56,10 @@ window.GuineaShop=(()=>{
   change();return true
  }
  function character(p=starter,o=null){
+  // Keep the intended original ink even when a mobile browser auto-darkens the page.
   const {coat,patch,id}=p,ink='#231e22'
-  const path=(d,fill='none',stroke=ink,width=1.7)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
-  const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>'
+  const path=(d,fill='none',stroke=ink,width=1.7)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-opacity="1" fill-opacity="1"/>'
+  const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" fill-opacity="1"/>'
   const detail=(d,fill=patch)=>path(d,fill,'none')
   const star=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+detail('M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z','#fff7b9')+'</g>'
   const body='M32 58C20 56 18 44 23 35Q26 27 35 24C31 13 48 10 51 20C59 13 74 18 69 29C83 38 83 53 68 58'
@@ -111,7 +112,7 @@ window.GuineaShop=(()=>{
   const notes=group('notes',path('M11 18L8 9 17 5 20 13 M88 31L85 21Q91 22 93 26','none',ink,1.6)+[dot(9,19,2.7,ink),dot(18,14,2.6,ink),dot(86,32,2.8,ink)].join(''),true)
   const upset=group('upset',path('M12 39Q7 47 9 54M6 43L4 48M82 16L90 8M86 21L96 18','none',ink,1.6)+path('M22 15Q12 22 19 24Q24 24 22 15Z','#9ee5ff',ink,1.2),true)
   const doll=legs+torso+head+outfit+group('dance',arms,true)+group('paws',paws)
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+'</svg>'
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" style="color-scheme:only light;forced-color-adjust:none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+'</svg>'
  }
  function sprite(p,o){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(character(p,o))}
  // [speech, rock, hop, arm swing, tempo, horizontal travel, expression]

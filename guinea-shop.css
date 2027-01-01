@@ -18,5 +18,11 @@
 .guinea-default{margin-bottom:8px;font-size:.84rem}
 .guinea-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .guinea-product{min-width:0;min-height:118px;padding:4px;background:#fbf4e6;border:1px solid #d7cbb8;border-radius:9px;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center}
-.guinea-product img{width:min(100%,130px);height:auto;display:block}.guinea-product strong{font-size:.85rem;overflow-wrap:anywhere}.guinea-product small{font-size:.72rem;color:#796857}.guinea-product.equipped{border:2px solid #638371;background:#eaf0dc}.guinea-product:disabled{opacity:.62}
+.guinea-product img{width:min(100%,130px);height:auto;display:block}.guinea-product strong{font-size:.85rem;overflow-wrap:anywhere}.guinea-product small{font-size:.72rem;color:#796857}.guinea-product.equipped{border:2px solid #638371;background:#eaf0dc}.guinea-product:disabled{opacity:1;cursor:default}.guinea-product:disabled :is(strong,small){opacity:.62}
 @media(min-width:740px){.guinea-catalog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Keep character ink and coat colors out of browser-generated dark/contrast palettes.
+   Scope this to artwork: the shop UI, active theme and disabled controls keep their existing colors. */
+.guinea-art,.guinea-art svg,.guinea-product img{color-scheme:only light;forced-color-adjust:none}
+.guinea-art svg,.guinea-product img{opacity:1}
+.guinea-shop-hero .guinea-art,.guinea-product img{filter:none}
