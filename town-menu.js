@@ -3,6 +3,14 @@
  const map=document.querySelector('#map'), menu=document.querySelector('#town-menu'), trigger=document.querySelector('#town-menu-toggle'), canvas=document.querySelector('#town')
  if(!map||!menu||!trigger||!canvas)return
  const themeChoices=menu.querySelector('#town-theme-options'),refresh=menu.querySelector('#town-refresh')
+ const importGuinea=menu.querySelector('#guinea-import'),resetGuinea=menu.querySelector('#guinea-reset'),guineaFile=menu.querySelector('#guinea-file')
+ if(importGuinea&&resetGuinea&&guineaFile&&window.GuineaPrivate){
+  const reflect=()=>{resetGuinea.hidden=!GuineaPrivate.ready();importGuinea.textContent=GuineaPrivate.ready()?'기니 그림 바꾸기':'기니 그림 가져오기'}
+  importGuinea.addEventListener('click',()=>guineaFile.click())
+  guineaFile.addEventListener('change',async()=>{const file=guineaFile.files?.[0];guineaFile.value='';if(!file)return;try{if(file.size>1601500)throw Error('표정팩 용량이 너무 큽니다.');await GuineaPrivate.install(await file.text());reflect();show(false,true);toast('이 기기에서만 기니 그림을 적용했어요.')}catch(e){toast(e.message||'그림을 가져오지 못했어요.')}})
+  resetGuinea.addEventListener('click',()=>{try{GuineaPrivate.remove();reflect();show(false,true);toast('기본 기니로 돌아왔어요.')}catch{toast('브라우저 저장 공간을 확인해 주세요.')}})
+  reflect()
+ }
  const key='han-ko:town-theme-v1'
  const valid=value=>value==='street'||value==='snow'
  const mode=()=>{const demo=new URLSearchParams(location.search).get('design');if(valid(demo))return demo;try{const value=localStorage.getItem(key);return valid(value)?value:'street'}catch{return 'street'}}

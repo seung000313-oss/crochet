@@ -135,6 +135,7 @@ window.GuineaShop=(()=>{
   silver:['별까지 가자!',8,7,14,.8,4,'jump']
  }
  function animate(root,p,o){
+  if(typeof GuineaPrivate!=='undefined'){root.classList.remove('guinea-private-art');if(p.id==='starter'&&!o&&GuineaPrivate.ready())return GuineaPrivate.animate(root)}
   root.innerHTML=character(p,o)
   const reaction=document.createElement('img')
   reaction.className='guinea-reaction';reaction.alt='';reaction.setAttribute('aria-hidden','true');reaction.draggable=false;reaction.hidden=true

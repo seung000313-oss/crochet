@@ -56,8 +56,8 @@ function startGuineaStreet(){
  let avatar=costume(),grabbedAt=0,landedAt=-1000,idleSince=0
  function draw(){
   const now=performance.now(),land=reduce.matches||held?0:Math.max(0,1-(now-landedAt)/240)
-  art.style.transform=vx<0?'scaleX(-1)':''
-  bubble.hidden=!held
+  art.style.transform=vx<0&&!art.classList.contains('guinea-private-art')?'scaleX(-1)':''
+  bubble.hidden=!held||art.classList.contains('guinea-private-art')
   if(held){
    if(bubble.textContent!==avatar.speech)bubble.textContent=avatar.speech
    bubble.style.left=x<104?'110%':x>440?'-10%':'50%'
