@@ -53,17 +53,18 @@ function startGuineaStreet(){
  let x=273,y=213,vx=1,route=[],rest=0,danceUntil=0,held=false,pointer=null,origin=null,last=0,elapsed=0,touchDx=0,touchDy=0
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const costume=()=>GuineaShop.animate(art,GuineaShop.currentPet(),GuineaShop.currentOutfit())
- let avatar=costume(),grabbedAt=0,landedAt=-1000
+ let avatar=costume(),grabbedAt=0,landedAt=-1000,idleSince=0
  function draw(){
   const now=performance.now(),land=reduce.matches||held?0:Math.max(0,1-(now-landedAt)/240)
-  art.style.transform=vx<0?'scaleX(-1)':''
-  bubble.hidden=!held
+  art.style.transform=vx<0&&!art.classList.contains('guinea-private-art')?'scaleX(-1)':''
+  bubble.hidden=!held||art.classList.contains('guinea-private-art')
   if(held){
    if(bubble.textContent!==avatar.speech)bubble.textContent=avatar.speech
    bubble.style.left=x<104?'110%':x>440?'-10%':'50%'
    bubble.classList.toggle('below',y<90)
   }
-  avatar.frame(held?now-grabbedAt:elapsed,held,reduce.matches,land,now<danceUntil?'dance':'walk')
+  const action=now<danceUntil?'dance':route.length?'walk':'idle'
+  avatar.frame(held?now-grabbedAt:action==='idle'?elapsed-idleSince:elapsed,held,reduce.matches,land,action)
  }
  function paint(){npc.style.left=x/544*100+'%';npc.style.top=y/392*100+'%';npc.classList.toggle('held',held);npc.setAttribute('aria-pressed',String(held));draw()}
  // Sample passable ground every eight pixels. Adjacent tiles guarantee that the
@@ -106,7 +107,7 @@ function startGuineaStreet(){
  function map(e){const rect=island.getBoundingClientRect();return {x:(e.clientX-rect.left)*544/rect.width,y:(e.clientY-rect.top)*392/rect.height}}
  function begin(){if(held)return;origin=[x,y];held=true;grabbedAt=performance.now();status.textContent='기니휘기를 들었어요. '+avatar.speech;paint()}
  function end(cancel=false){if(!held)return;if(cancel&&origin){[x,y]=origin}else clip(x,y);if(!cancel&&performance.now()-grabbedAt<320&&Math.hypot(x-origin[0],y-origin[1])<14)danceUntil=performance.now()+2300
- held=false;landedAt=performance.now();pointer=null;origin=null;route=[];rest=380;status.textContent=cancel?'기니휘기를 원래 위치에 내려놓았어요.':'기니휘기가 거리 구경을 다시 시작했어요.';paint()}
+ held=false;landedAt=performance.now();pointer=null;origin=null;route=[];rest=380;idleSince=elapsed;status.textContent=cancel?'기니휘기를 원래 위치에 내려놓았어요.':'기니휘기가 거리 구경을 다시 시작했어요.';paint()}
  npc.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null)return;e.preventDefault();npc.focus({preventScroll:true});begin();pointer=e.pointerId;const p=map(e);touchDx=x-p.x;touchDy=y-p.y;npc.setPointerCapture(pointer)})
  npc.addEventListener('pointermove',e=>{if(e.pointerId!==pointer||!held)return;const p=map(e);clip(p.x+touchDx,p.y+touchDy,true);paint()})
  npc.addEventListener('pointerup',e=>{if(e.pointerId===pointer){end();if(npc.hasPointerCapture(e.pointerId))npc.releasePointerCapture(e.pointerId)}})
@@ -130,7 +131,7 @@ function startGuineaStreet(){
      if(route.length){
       const q=route.at(-1),dx=q.x-x,dy=q.y-y,d=Math.hypot(dx,dy),step=dt*.035
       if(dx)vx=Math.sign(dx)
-      if(d<=step){x=q.x;y=q.y;route.pop();if(!route.length)rest=550+Math.random()*1200}
+      if(d<=step){x=q.x;y=q.y;route.pop();if(!route.length){idleSince=elapsed;rest=2600+Math.random()*(Math.random()<.28?11000:2800)}}
       else{x+=dx*step/d;y+=dy*step/d}
      }
     }
@@ -140,6 +141,6 @@ function startGuineaStreet(){
   requestAnimationFrame(tick)
  }
  window.addEventListener('guinea-change',()=>{avatar=costume();paint()})
- window.addEventListener('crochet-theme-change',()=>{if(held)end(true);buildFloor();clip(272,205);route=[];rest=1200;paint()})
+ window.addEventListener('crochet-theme-change',()=>{if(held)end(true);buildFloor();clip(272,205);route=[];rest=1200;idleSince=elapsed;paint()})
  paint();requestAnimationFrame(tick)
 }
