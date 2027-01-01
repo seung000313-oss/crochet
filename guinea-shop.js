@@ -115,6 +115,51 @@ window.GuineaShop=(()=>{
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" style="color-scheme:only light;forced-color-adjust:none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+'</svg>'
  }
  function sprite(p,o){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(character(p,o))}
+ // Android browsers may recolor SVG paths even when a color-scheme opt-out
+ // is declared. Paint those exact same paths into pixels instead; no artwork,
+ // animation, inventory or save data changes are needed.
+ const rasterArt=/Android|SamsungBrowser/i.test(navigator.userAgent)&&typeof Path2D==='function'
+ function rasterRenderer(svg,canvas,strokeOverride=0){
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return null
+  const size=300;canvas.width=canvas.height=size
+  const compile=node=>{
+   const tag=node.localName
+   if(tag==='g'||tag==='svg')return {node,children:[...node.children].map(compile)}
+   const path=new Path2D(),attr=name=>node.getAttribute(name),num=name=>Number(attr(name))
+   let geom=path
+   if(tag==='path')geom=new Path2D(attr('d'))
+   else if(tag==='circle')path.arc(num('cx'),num('cy'),num('r'),0,Math.PI*2)
+   else if(tag==='ellipse')path.ellipse(num('cx'),num('cy'),num('rx'),num('ry'),0,0,Math.PI*2)
+   return {node,geom,fill:attr('fill'),stroke:attr('stroke'),width:strokeOverride&&tag==='path'&&node.closest('.g-body')&&attr('stroke')==='#231e22'?strokeOverride:num('stroke-width')||1}
+  }
+  const tree=compile(svg)
+  function paint(item){
+   const {node,children,geom,fill,stroke,width}=item
+   if(node.style.display==='none')return
+   ctx.save()
+   const t=node.transform?.baseVal
+   if(t)for(let i=0;i<t.numberOfItems;i++){const m=t.getItem(i).matrix;ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f)}
+   if(children)children.forEach(paint)
+   else if(geom){
+    if(fill&&fill!=='none'){ctx.fillStyle=fill;ctx.fill(geom)}
+    if(stroke&&stroke!=='none'){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(geom)}
+   }
+   ctx.restore()
+  }
+  return ()=>{ctx.setTransform(size/100,0,0,size/100,0,0);ctx.clearRect(0,0,100,100);ctx.lineCap='round';ctx.lineJoin='round';paint(tree)}
+ }
+ function catalogArt(p,o){
+  if(!rasterArt)return '<img loading="lazy" src="'+sprite(p,o)+'" alt="">'
+  return '<canvas class="guinea-raster" aria-hidden="true"></canvas>'
+ }
+ function drawCatalog(root,p,o){
+  if(!rasterArt)return
+  const holder=document.createElement('div');holder.innerHTML=character(p,o)
+  const render=rasterRenderer(holder.firstElementChild,root)
+  if(render)render()
+  else{const img=new Image();img.alt='';img.src=sprite(p,o);root.replaceWith(img)}
+ }
  // [speech, rock, hop, arm swing, tempo, horizontal travel, expression]
  const motions={
   starter:['내려줘!',18,7,58,1.05,4,'yell'],
@@ -130,9 +175,16 @@ window.GuineaShop=(()=>{
   silver:['별까지 가자!',8,7,14,.8,4,'jump']
  }
  function animate(root,p,o){
-  root.innerHTML=character(p,o)
+  const source=document.createElement('div');source.innerHTML=character(p,o)
+  const model=source.firstElementChild
+  let renderRaster=null
+  if(rasterArt){
+   const canvas=document.createElement('canvas');canvas.className='guinea-raster';canvas.setAttribute('aria-hidden','true')
+   renderRaster=rasterRenderer(model,canvas,root.closest('#guinea-npc')?2:0)
+   root.replaceChildren(renderRaster?canvas:model)
+  }else root.replaceChildren(model)
   const [speech,rock,hop,swing,speed,travel,pose]=motions[p.id]
-  const parts=Object.fromEntries([...root.querySelectorAll('g[class]')].map(el=>[el.getAttribute('class').slice(2),el]))
+  const parts=Object.fromEntries([...model.querySelectorAll('g[class]')].map(el=>[el.getAttribute('class').slice(2),el]))
   const {body,left,right,footL,footR}=parts
   const rotate=(el,a,x,y)=>el.setAttribute('transform','rotate('+a+' '+x+' '+y+')')
   function frame(time,held=false,reduced=false,land=0,action="walk"){
@@ -191,6 +243,7 @@ window.GuineaShop=(()=>{
    rotate(parts.head,-angle*.26,50,53)
    parts.face.setAttribute('transform','translate('+(reduced?0:Math.sin(t*3)*1.3)+' '+(flash?-3:0)+')')
    parts.notes.setAttribute('transform','translate(0 '+(reduced?0:Math.sin(t*9)*3)+')')
+   if(renderRaster)renderRaster()
   }
   frame(0)
   return {speech,frame}
@@ -210,7 +263,7 @@ window.GuineaShop=(()=>{
   <div class="guinea-tabs" role="group" aria-label="수집품 종류"><button id="guineaPets" aria-pressed="${isPet}">스킨 ${s.pets.length}/${pets.length}</button><button id="guineaClothes" aria-pressed="${!isPet}">옷 ${s.clothes.length}/${clothes.length}</button></div>
   <div class="guinea-catalog">${[isPet?starter:{name:'옷 벗기기',id:null},...list].map(item=>{
    const own=owned.includes(item.id)||!item.id||item===starter,chosen=item.id===active
-   return `<button data-item="${item.id||''}" class="guinea-product" aria-pressed="${id===item.id}"><img loading="lazy" src="${isPet?sprite(item,outfit):sprite(pet,item.id?item:null)}" alt=""><strong>${item.name}</strong><small>${chosen?'착용 중':own?'보유':'선택권 1장'}</small></button>`
+   return `<button data-item="${item.id||''}" class="guinea-product" aria-pressed="${id===item.id}">${isPet?catalogArt(item,outfit):catalogArt(pet,item.id?item:null)}<strong>${item.name}</strong><small>${chosen?'착용 중':own?'보유':'선택권 1장'}</small></button>`
   }).join('')}</div>
   <div class="guinea-apply"><strong>${choice?.name||'옷 벗기기'}</strong><button class="btn primary" id="equipGuinea" ${wearing||needs&&!credits?'disabled':''}>${action}</button></div>`,null,true)
   const stage=$('#guineaStage'),avatar=animate(stage.querySelector('.guinea-art'),pet,outfit)
@@ -232,10 +285,13 @@ window.GuineaShop=(()=>{
   $('#dance').onclick=()=>play('dance')
   $('#guineaPets').onclick=()=>open('pet',pet,outfit)
   $('#guineaClothes').onclick=()=>open('outfit',pet,outfit)
-  $$('[data-item]').forEach(button=>button.onclick=()=>{
+  $$('[data-item]').forEach(button=>{
+   const c=button.querySelector('canvas.guinea-raster'),item=list.find(x=>x.id===button.dataset.item)
+   if(c)drawCatalog(c,isPet?item||starter:pet,isPet?outfit:item||null)
+   button.onclick=()=>{
    const item=list.find(x=>x.id===button.dataset.item)
    open(tab,isPet?item||starter:pet,isPet?outfit:item||null)
-  })
+  }})
   $('#equipGuinea').onclick=()=>{
    if(equip(tab,id)){open(tab,pet,outfit);toast(unit+' 변경을 마쳤어요.')}
   }

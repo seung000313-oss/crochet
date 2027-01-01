@@ -26,3 +26,8 @@
 .guinea-art,.guinea-art svg,.guinea-product img{color-scheme:only light;forced-color-adjust:none}
 .guinea-art svg,.guinea-product img{opacity:1}
 .guinea-shop-hero .guinea-art,.guinea-product img{filter:none}
+
+/* Raster art keeps the palette in the image buffer, not editable SVG fills. */
+.guinea-art canvas.guinea-raster{display:block;width:100%;height:100%;pointer-events:none;image-rendering:auto}
+.guinea-product canvas.guinea-raster{display:block;width:min(100%,130px);height:auto;image-rendering:auto}
+.guinea-raster{color-scheme:only light;forced-color-adjust:none;opacity:1}
