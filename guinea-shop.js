@@ -104,7 +104,10 @@ window.GuineaShop=(()=>{
   const blush=path('M29 40l-2 4M32 40l-2 4M35 40l-2 4M66 41l-1 4M69 41l-1 4M72 40l-1 4','none','#cd7771',1.15)
   const mouth=group('mouth',path('M40 46Q45 54 51 50Q54 51 59 46M50 51L50 53M45 52Q50 56 55 52M49 54Q52 62 55 53','none',ink,1.65))
   const shout=group('shout',path('M34 32L42 35 35 38M64 32L56 35 64 38','none',ink,2.2)+path('M39 45Q46 52 58 44Q57 55 51 57Q44 58 39 45Z',ink)+detail('M44 53Q49 49 55 52Q52 59 44 53','#f18e87'),true)
-  const face=group('face',eyes+bright+sleepy+mouth+shout+blush)
+  const startled=group('startled',dot(40,32,3.4,ink)+dot(60,32,3.4,ink)+dot(41,31,1,'white')+dot(61,31,1,'white')+path('M47 48Q50 44 53 48Q54 53 50 54Q46 53 47 48Z','#ef998d',ink,1.2),true)
+  const grin=group('grin',path('M42 47Q50 52 58 47Q56 57 50 57Q44 57 42 47Z',ink,ink,1.4)+detail('M46 54Q50 51 55 54Q50 59 46 54','#ee928b'),true)
+  const sniff=group('sniff',path('M46 46Q50 43 54 46M50 46L50 50M47 50Q50 52 53 50','none',ink,1.5),true)
+  const face=group('face',eyes+bright+sleepy+mouth+shout+startled+grin+sniff+blush)
   const hat=['hood','bonnet','bow'].includes(k)
   const head=group('head',path(body,coat)+(spots[id]||'')+path(body,'none',ink,1.6)+face+(hat?clothes[k]:''))
   const outfit=!hat&&k?'<g transform="translate(5 8) scale(.9 .94)">'+clothes[k]+'</g>':''
@@ -130,6 +133,13 @@ window.GuineaShop=(()=>{
  }
  function animate(root,p,o){
   root.innerHTML=character(p,o)
+  const reaction=document.createElement('img')
+  reaction.className='guinea-reaction';reaction.alt='';reaction.setAttribute('aria-hidden','true');reaction.draggable=false;reaction.hidden=true
+  root.append(reaction)
+  // Twemoji images are stored locally: no tracking URL, external request or font dependency.
+  const symbols={heart:'1f495',shine:'2728',sleep:'1f4a4',music:'1f3b6',sweat:'1f4a6',annoyed:'1f4a2'}
+  let lastSymbol=''
+  function emote(symbol){if(symbol===lastSymbol)return;lastSymbol=symbol;reaction.hidden=!symbol;if(symbol)reaction.src='assets/reactions/'+symbols[symbol]+'.svg';else reaction.removeAttribute('src')}
   const [speech,rock,hop,swing,speed,travel,pose]=motions[p.id]
   const parts=Object.fromEntries([...root.querySelectorAll('g[class]')].map(el=>[el.getAttribute('class').slice(2),el]))
   const {body,left,right,footL,footR}=parts
@@ -167,6 +177,12 @@ window.GuineaShop=(()=>{
     if(pose==='hide'){l=115+s*5;r=-122-c*5;shut=true;dy=3}
     if(pose==='jump'){l=74;r=-82;dy=-11*Math.max(0,s);sy=.89+.2*Math.max(0,s);kick=s*24}
    }
+   const resting=!held&&action==='idle',idlePhase=time%12000
+   const doze=resting&&idlePhase>7800,sniffing=resting&&idlePhase>2100&&idlePhase<5150
+   if(resting){angle=0;dy=0;kick=0;l=0;r=0;sx=1;sy=1-land*.15
+    if(doze){sy*=.95+(reduced?0:Math.sin(t*2)*.012);sx*=1.03;dy=2}
+    else if(sniffing){angle=reduced?0:Math.sin(t*7)*2;dy=reduced?0:Math.sin(t*6)*.65}
+   }
    const dancing=!held&&action==='dance'
    if(dancing){
     const beat=reduced?1:Math.sin(t*10)
@@ -180,9 +196,14 @@ window.GuineaShop=(()=>{
    const happy=dancing||shut||held&&!yell&&!flash||(!held&&['sway','wave','float'].includes(pose))
    const sleepy=blink||land>.16||(!held&&!dancing&&pose==='hide')
    const show=(key,value)=>parts[key].style.display=value?'inline':'none'
-   show('paws',!long);show('dance',long);show('notes',dancing);show('upset',held&&yell)
-   show('sleepy',!yell&&sleepy);show('shout',yell);show('mouth',!yell)
-   show('bright',!yell&&!happy&&!sleepy);show('eyes',!yell&&happy&&!sleepy)
+   const surprise=held&&t<.38,cheer=dancing&&!surprise,closed=doze||sleepy,shouting=yell&&!surprise
+   show('paws',!long);show('dance',long);show('notes',false);show('upset',false)
+   show('sleepy',!shouting&&!surprise&&closed);show('shout',shouting)
+   show('startled',surprise);show('grin',cheer);show('sniff',sniffing&&!closed)
+   show('mouth',!shouting&&!surprise&&!cheer&&!sniffing)
+   show('bright',!shouting&&!surprise&&!happy&&!closed);show('eyes',!shouting&&!surprise&&happy&&!closed)
+   const symbol=held?(surprise?'sweat':t>2.5&&yell?'annoyed':yell?'sweat':'heart'):dancing?'music':doze?'sleep':sniffing?'shine':land>.2?'heart':''
+   emote(symbol)
    body.setAttribute('transform','translate('+(50+dx)+' '+(53+dy+land*4)+') rotate('+angle+') scale('+sx+' '+sy+') translate(-50 -53)')
    rotate(left,l,30,60);rotate(right,r,69,61)
    rotate(footL,kick,42,80);rotate(footR,-kick,57,80)

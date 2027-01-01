@@ -79,3 +79,6 @@ body>main .menu:last-child:hover{background:#f5d496}
  #map #spots .spot{font-size:clamp(10px,3.03cqw,15px);padding:3px 5px 5px}
  #map .guinea-npc{width:42px}
 }
+
+/* Local CC BY 4.0 Twemoji reactions, separate from the original model. */
+.guinea-art{position:relative}.guinea-art .guinea-reaction{position:absolute;top:-10%;right:-13%;width:34%;height:34%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #47352c40);animation:guinea-emote-in .18s ease-out both}.guinea-art .guinea-reaction[hidden]{display:none}.guinea-npc[aria-pressed=true] .guinea-reaction{top:7%;right:-18%}@keyframes guinea-emote-in{from{opacity:0;scale:.68;translate:0 3px}to{opacity:1;scale:1;translate:0 0}}@media(prefers-reduced-motion:reduce){.guinea-art .guinea-reaction{animation:none}}
