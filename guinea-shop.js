@@ -56,12 +56,12 @@ window.GuineaShop=(()=>{
   change();return true
  }
  function character(p=starter,o=null){
-  const {coat,patch,id}=p,ink='#231e22'
+  const {coat,patch,id}=p,ink='#231e22',original=id==='starter'
   const path=(d,fill='none',stroke=ink,width=1.7)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
   const dot=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>'
   const detail=(d,fill=patch)=>path(d,fill,'none')
   const star=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+detail('M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z','#fff7b9')+'</g>'
-  const body='M32 58C20 56 18 44 23 35Q26 27 35 24C31 13 48 10 51 20C59 13 74 18 69 29C83 38 83 53 68 58'
+  const body=original?'M31 59C15 56 12 43 19 31Q24 24 31 20C24 15 32 9 42 13Q47 14 49 18C55 10 69 10 71 18Q73 23 68 24C82 29 87 42 79 53Q74 60 66 62':'M32 58C20 56 18 44 23 35Q26 27 35 24C31 13 48 10 51 20C59 13 74 18 69 29C83 38 83 53 68 58'
   const spots={
    cream:detail('M23 30Q25 24 35 24C31 14 50 9 51 20C58 13 73 18 69 29Q62 35 54 29Q49 25 44 32Q38 37 35 30Q31 27 23 30'),
    choco:[[30,32],[41,21],[60,25],[69,50],[36,67],[64,70]].map(([x,y])=>dot(x,y,3.4,patch)).join(''),
@@ -89,23 +89,23 @@ window.GuineaShop=(()=>{
    bow:path('M62 24Q45 8 49 28L62 27Q75 39 76 17Z',c)+dot(62,25,3.8,a)
   }
   const group=(name,art,hide=false)=>'<g class="g-'+name+'"'+(hide?' style="display:none"':'')+'>'+art+'</g>'
-  const legs=group('footL',path('M39 78Q38 84 42 89Q44 90 45 79',coat))+
-   group('footR',path('M53 79Q54 88 57 90Q60 90 60 78',coat))
-  const torso=path('M33 52C24 58 28 73 34 78C42 85 58 85 66 79Q77 68 68 52',coat)
-  const arms=group('left',path('M32 58Q21 59 14 55Q9 37 5 38Q2 39 10 59Q22 64 32 63',coat))+
-   group('right',path('M68 59Q86 54 90 59Q92 65 87 74Q85 75 85 62Q80 61 68 65',coat))
-  const paws=group('pawL',path('M30 60Q22 67 34 71Q44 73 33 64',coat))+
-   group('pawR',path('M71 60Q79 68 66 71Q56 72 68 64',coat))
+  const legs=group('footL',path(original?'M40 82Q39 90 42 93Q45 92 45 83':'M39 78Q38 84 42 89Q44 90 45 79',coat))+
+   group('footR',path(original?'M54 83Q56 92 59 92Q61 88 60 81':'M53 79Q54 88 57 90Q60 90 60 78',coat))
+  const torso=path(original?'M31 50C27 60 29 77 37 82Q48 89 63 82Q73 77 67 50':'M33 52C24 58 28 73 34 78C42 85 58 85 66 79Q77 68 68 52',coat)
+  const arms=group('left',path(original?'M31 62Q24 64 19 57Q16 53 14 55Q13 64 29 69':'M32 58Q21 59 14 55Q9 37 5 38Q2 39 10 59Q22 64 32 63',coat))+
+   group('right',path(original?'M67 63Q75 64 80 58Q84 56 85 59Q82 68 69 69':'M68 59Q86 54 90 59Q92 65 87 74Q85 75 85 62Q80 61 68 65',coat))
+  const paws=group('pawL',path(original?'M32 64Q36 70 44 67L47 65Q44 64 41 64':'M30 60Q22 67 34 71Q44 73 33 64',coat))+
+   group('pawR',path(original?'M67 64Q63 70 56 68L53 65Q56 64 60 64':'M71 60Q79 68 66 71Q56 72 68 64',coat))
   const gleam=(x,y,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+
    path('M-3 2C-4-6 2-7 3-3C6 6-2 7-3 2Z',ink,ink,1)+dot(1,-2,1.6,'white')+dot(-1,2,.8,'white')+'</g>'
-  const bright=group('bright',gleam(41,33,21)+gleam(59,33,-15))
-  const eyes=group('eyes',path('M35 34C36 29 42 27 44 33M54 33Q58 26 64 34','none',ink,2),true)
+  const bright=group('bright',original?path('M37 36Q34 30 38 30Q42 31 40 37Q38 40 37 36Z',ink,ink,.7)+path('M61 36Q59 30 63 31Q66 32 64 38Q61 39 61 36Z',ink,ink,.7)+dot(38,32,.8,'white')+dot(62,33,.8,'white'):gleam(41,33,21)+gleam(59,33,-15))
+  const eyes=group('eyes',path(original?'M34 35Q39 32 43 35M57 35Q62 31 66 35':'M35 34C36 29 42 27 44 33M54 33Q58 26 64 34','none',ink,2),true)
   const sleepy=group('sleepy',path('M36 34L43 34M56 33L64 35','none',ink,2.6),true)
-  const blush=path('M29 40l-2 4M32 40l-2 4M35 40l-2 4M66 41l-1 4M69 41l-1 4M72 40l-1 4','none','#cd7771',1.15)
-  const mouth=group('mouth',path('M40 46Q45 54 51 50Q54 51 59 46M50 51L50 53M45 52Q50 56 55 52M49 54Q52 62 55 53','none',ink,1.65))
-  const shout=group('shout',path('M34 32L42 35 35 38M64 32L56 35 64 38','none',ink,2.2)+path('M39 45Q46 52 58 44Q57 55 51 57Q44 58 39 45Z',ink)+detail('M44 53Q49 49 55 52Q52 59 44 53','#f18e87'),true)
-  const startled=group('startled',dot(40,32,3.4,ink)+dot(60,32,3.4,ink)+dot(41,31,1,'white')+dot(61,31,1,'white')+path('M47 48Q50 44 53 48Q54 53 50 54Q46 53 47 48Z','#ef998d',ink,1.2),true)
-  const grin=group('grin',path('M42 47Q50 52 58 47Q56 57 50 57Q44 57 42 47Z',ink,ink,1.4)+detail('M46 54Q50 51 55 54Q50 59 46 54','#ee928b'),true)
+  const blush=original?'':path('M29 40l-2 4M32 40l-2 4M35 40l-2 4M66 41l-1 4M69 41l-1 4M72 40l-1 4','none','#cd7771',1.15)
+  const mouth=group('mouth',path(original?'M44 45Q47 49 50 48Q53 49 57 45M50 48L50 53M47 54Q50 52 53 54':'M40 46Q45 54 51 50Q54 51 59 46M50 51L50 53M45 52Q50 56 55 52M49 54Q52 62 55 53','none',ink,1.65))
+  const shout=group('shout',original?path('M34 30L43 35 35 37M65 30L57 35 64 37','none',ink,2.3)+path('M45 44Q49 47 55 43Q56 53 52 58Q47 59 45 44Z',ink)+path('M47 53Q51 50 54 53','none','#fff',1.2)+path('M29 29l-4-4M32 25l-2-5M67 25l4-4','none','#ca5757',1.4):path('M34 32L42 35 35 38M64 32L56 35 64 38','none',ink,2.2)+path('M39 45Q46 52 58 44Q57 55 51 57Q44 58 39 45Z',ink)+detail('M44 53Q49 49 55 52Q52 59 44 53','#f18e87'),true)
+  const startled=group('startled',original?dot(37,34,2.1,ink)+dot(64,34,2.1,ink)+path('M46 45Q50 42 54 45L50 53Z','white',ink,1.5):dot(40,32,3.4,ink)+dot(60,32,3.4,ink)+dot(41,31,1,'white')+dot(61,31,1,'white')+path('M47 48Q50 44 53 48Q54 53 50 54Q46 53 47 48Z','#ef998d',ink,1.2),true)
+  const grin=group('grin',original?path('M43 45Q48 49 52 46Q55 48 58 44Q54 55 50 56Q46 56 43 45Z',ink,ink,1.5)+path('M47 53Q50 50 54 52','none','#fff',1.4):path('M42 47Q50 52 58 47Q56 57 50 57Q44 57 42 47Z',ink,ink,1.4)+detail('M46 54Q50 51 55 54Q50 59 46 54','#ee928b'),true)
   const sniff=group('sniff',path('M46 46Q50 43 54 46M50 46L50 50M47 50Q50 52 53 50','none',ink,1.5),true)
   const face=group('face',eyes+bright+sleepy+mouth+shout+startled+grin+sniff+blush)
   const hat=['hood','bonnet','bow'].includes(k)
@@ -113,13 +113,16 @@ window.GuineaShop=(()=>{
   const outfit=!hat&&k?'<g transform="translate(5 8) scale(.9 .94)">'+clothes[k]+'</g>':''
   const notes=group('notes',path('M11 18L8 9 17 5 20 13 M88 31L85 21Q91 22 93 26','none',ink,1.6)+[dot(9,19,2.7,ink),dot(18,14,2.6,ink),dot(86,32,2.8,ink)].join(''),true)
   const upset=group('upset',path('M12 39Q7 47 9 54M6 43L4 48M82 16L90 8M86 21L96 18','none',ink,1.6)+path('M22 15Q12 22 19 24Q24 24 22 15Z','#9ee5ff',ink,1.2),true)
+  const startledMark=group('startledMark',path('M13 29Q8 23 8 18M18 25L17 16','none',ink,1.4)+path('M82 24Q78 30 82 33Q87 31 82 24Z','#d9f1ff',ink,1.1),true)
+  const angerMark=group('angerMark',path('M22 14q5 2 6 7m-9 3q5-1 8-4m3-8q-1 5 3 8m0 0q5-2 8 0','none','#c14644',1.6)+path('M80 16Q84 11 88 16M84 20Q90 19 92 24','none',ink,1.2),true)
+  const dozeMark=group('dozeMark',path('M73 20l6-1-5 6 7-1M84 10l7-1-5 6 6-1','none',ink,1.3),true)
   const doll=legs+torso+head+outfit+group('dance',arms,true)+group('paws',paws)
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+'</svg>'
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="90" rx="24" ry="4" fill="#432e372a"/>'+group('body',doll)+notes+upset+startledMark+angerMark+dozeMark+'</svg>'
  }
  function sprite(p,o){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(character(p,o))}
  // [speech, rock, hop, arm swing, tempo, horizontal travel, expression]
  const motions={
-  starter:['내려줘!',18,7,58,1.05,4,'yell'],
+  starter:['꾸이!',12,6,40,1.05,3,'yell'],
   cream:['푸딩이 흔들려!',7,9,12,.58,0,'squash'],
   choco:['발이 안 닿아!',5,2,18,1.2,2,'kick'],
   dutch:['딸기 떨어져!',22,3,32,.65,6,'sway'],
@@ -197,13 +200,13 @@ window.GuineaShop=(()=>{
    const sleepy=blink||land>.16||(!held&&!dancing&&pose==='hide')
    const show=(key,value)=>parts[key].style.display=value?'inline':'none'
    const surprise=held&&t<.38,cheer=dancing&&!surprise,closed=doze||sleepy,shouting=yell&&!surprise
-   show('paws',!long);show('dance',long);show('notes',false);show('upset',false)
+   show('paws',!long);show('dance',long);show('notes',p.id==='starter'&&cheer);show('upset',false);show('startledMark',p.id==='starter'&&held&&!(t>2.5&&yell));show('angerMark',p.id==='starter'&&held&&t>2.5&&yell);show('dozeMark',p.id==='starter'&&doze)
    show('sleepy',!shouting&&!surprise&&closed);show('shout',shouting)
    show('startled',surprise);show('grin',cheer);show('sniff',sniffing&&!closed)
    show('mouth',!shouting&&!surprise&&!cheer&&!sniffing)
    show('bright',!shouting&&!surprise&&!happy&&!closed);show('eyes',!shouting&&!surprise&&happy&&!closed)
    const symbol=held?(surprise?'sweat':t>2.5&&yell?'annoyed':yell?'sweat':'heart'):dancing?'music':doze?'sleep':sniffing?'shine':land>.2?'heart':''
-   emote(symbol)
+   emote(p.id==='starter'?'':symbol)
    body.setAttribute('transform','translate('+(50+dx)+' '+(53+dy+land*4)+') rotate('+angle+') scale('+sx+' '+sy+') translate(-50 -53)')
    rotate(left,l,30,60);rotate(right,r,69,61)
    rotate(footL,kick,42,80);rotate(footR,-kick,57,80)

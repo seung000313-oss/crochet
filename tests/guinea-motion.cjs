@@ -14,7 +14,7 @@ const cases=[
  [1000,false,false,.6,'walk','1f495','sleepy'],
  [1000,true,true,0,'walk','1f4a6','startled']
 ];
-for(const [t,held,reduce,land,action,img,face] of cases){a.frame(t,held,reduce,land,action);assert.equal(root.reaction.src,img?'assets/reactions/'+img+'.svg':undefined);assert.equal(root.part(face).style.display,'inline');if(img)assert.ok(fs.existsSync(root.reaction.src));assert.ok(!root.part('body').attrs.transform.includes('NaN'))}
+for(const [t,held,reduce,land,action,img,face] of cases){a.frame(t,held,reduce,land,action);assert.equal(root.reaction.src,undefined);assert.equal(root.part(face).style.display,'inline');if(img==='1f3b6')assert.equal(root.part('notes').style.display,'inline');if(held)assert.equal(root.part(t>2500&&!reduce?'angerMark':'startledMark').style.display,'inline');assert.ok(!root.part('body').attrs.transform.includes('NaN'))}
 console.log(cases.length+' animation states passed; local artwork checked')
 for(const p of [pet,...shop.pets])for(const o of [null,...shop.clothes]){const r=new Root(),avatar=shop.animate(r,p,o);for(const [t,held,reduce,land,action] of cases){avatar.frame(t,held,reduce,land,action);assert.ok(!r.part('body').attrs.transform.includes('NaN'));if(r.reaction.src)assert.ok(fs.existsSync(r.reaction.src))}}
 console.log('3,069 additional skin/outfit-state combinations passed')
